@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bingo - Kelime Tahmin Oyunu</title>
+    <!-- PWA & Mobil Uygulama Hissi İçin Meta Etiketleri -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f172a">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Tema Renkleri */
+        .theme-navy {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-key: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --border: #475569;
+        }
+        .theme-black {
+            --bg-main: #000000;
+            --bg-card: #121212;
+            --bg-key: #262626;
+            --text-main: #ffffff;
+            --text-muted: #a3a3a3;
+            --accent: #e5e5e5;
+            --border: #333333;
+        }
+        .theme-coffee {
+            --bg-main: #231712;
+            --bg-card: #36241d;
+            --bg-key: #4e352b;
+            --text-main: #fdf8f5;
+            --text-muted: #cbb5a8;
+            --accent: #d97706;
+            --border: #69483b;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+        }
+        .card-bg { background-color: var(--bg-card); border-color: var(--border); }
+        .key-bg { background-color: var(--bg-key); color: var(--text-main); }
+        .text-muted { color: var(--text-muted); }
+
+        /* Kutucuk Animasyonları */
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes flipCard {
+            0% { transform: rotateX(0deg); }
+            50% { transform: rotateX(90deg); }
+            100% { transform: rotateX(0deg); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .tile-pop { animation: popIn 0.15s ease-out forwards; }
+        .tile-flip { animation: flipCard 0.4s ease-in-out forwards; }
+        .row-shake { animation: shake 0.4s ease-in-out; }
+
+        /* Lingo Renkleri */
+        .tile-correct {
+            background-color: #16a34a !important; /* Yeşil */
+            border-color: #15803d !important;
+            color: #ffffff !important;
+        }
+        .tile-present {
+            background-color: #ea580c !important; /* Turuncu */
+            border-color: #c2410c !important;
+            color: #ffffff !important;
+        }
+        .tile-absent {
+            background-color: #475569 !important;
+            border-color: #334155 !important;
+            color: #cbd5e1 !important;
+            opacity: 0.7;
+        }
+        .tile-hint {
+            background-color: rgba(22, 163, 74, 0.25) !important;
+            border-color: #16a34a !important;
+            color: #4ade80 !important;
+        }
+    </style>
+</head>
+<body class="theme-navy min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- ÜST BAR (HEADER) -->
+    <header class="w-full max-w-lg mx-auto px-4 py-3 flex items-center justify-between border-b border-opacity-20" style="border-color: var(--border);">
+        <button id="btn-home" onclick="goHome()" class="p-2 rounded-xl card-bg border hover:opacity-80 transition hidden" title="Ana Menü">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </button>
+        <div class="flex items-center gap-2 mx-auto">
+            <div class="flex gap-1">
+                <span class="w-7 h-7 rounded-md bg-green-600 text-white font-black flex items-center justify-center text-sm shadow">B</span>
+                <span class="w-7 h-7 rounded-md bg-orange-600 text-white font-black flex items-center justify-center text-sm shadow">İ</span>
+                <span class="w-7 h-7 rounded-md bg-green-600 text-white font-black flex items-center justify-center text-sm shadow">N</span>
+                <span class="w-7 h-7 rounded-md bg-blue-600 text-white font-black flex items-center justify-center text-sm shadow">G</span>
+                <span class="w-7 h-7 rounded-md bg-orange-600 text-white font-black flex items-center justify-center text-sm shadow">O</span>
+            </div>
+        </div>
+        <button onclick="toggleModal('modal-settings', true)" class="p-2 rounded-xl card-bg border hover:opacity-80 transition" title="Ayarlar">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+        </button>
+    </header>
+
+    <!-- BİLDİRİM MESAJI (TOAST) -->
+    <div id="toast" class="fixed top-16 left-1/2 transform -translate-x-1/2 z-50 px-5 py-2.5 rounded-full font-bold text-sm shadow-2xl transition-all duration-300 opacity-0 pointer-events-none bg-white text-slate-900">
+        Mesaj
+    </div>
+
+    <!-- ANA MENÜ EKRANI -->
+    <main id="screen-menu" class="flex-1 w-full max-w-md mx-auto px-5 py-6 flex flex-col justify-center gap-6">
+        <div class="text-center space-y-2">
+            <h1 id="ui-welcome" class="text-3xl font-black tracking-tight">Hoş Geldin!</h1>
+            <p id="ui-subtitle" class="text-sm text-muted">Kelimeleri 5 hakta bul, süreyi yen ve şampiyon ol.</p>
+        </div>
+
+        <!-- Klasik Mod Kartı -->
+        <div class="card-bg border rounded-2xl p-5 shadow-lg space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 id="ui-classic-title" class="text-xl font-extrabold">Klasik Mod</h2>
+                    <p id="ui-classic-desc" class="text-xs text-muted">Harf sayısını seç ve antrenman yap</p>
+                </div>
+                <span class="text-2xl">🎯</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2.5">
+                <button onclick="startClassic(4)" class="py-3 rounded-xl font-black text-lg bg-blue-600 hover:bg-blue-500 text-white shadow transition active:scale-95">4</button>
+                <button onclick="startClassic(5)" class="py-3 rounded-xl font-black text-lg bg-blue-600 hover:bg-blue-500 text-white shadow transition active:scale-95">5</button>
+                <button onclick="startClassic(6)" class="py-3 rounded-xl font-black text-lg bg-blue-600 hover:bg-blue-500 text-white shadow transition active:scale-95">6</button>
+                <button onclick="startClassic(7)" class="py-3 rounded-xl font-black text-lg bg-blue-600 hover:bg-blue-500 text-white shadow transition active:scale-95">7</button>
+            </div>
+        </div>
+
+        <!-- Yarışma Modu Kartı -->
+        <div class="card-bg border rounded-2xl p-5 shadow-lg space-y-4 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-black rounded-md mb-1">TV Formatı</span>
+                    <h2 id="ui-comp-title" class="text-xl font-extrabold">Yarışma Modu</h2>
+                    <p id="ui-comp-desc" class="text-xs text-muted">4-5-6-7 harfli turlar ve anımsatıcı hızlı kelimeler!</p>
+                </div>
+                <span class="text-3xl">🏆</span>
+            </div>
+            <button onclick="startCompetition()" id="ui-btn-comp" class="w-full py-3.5 rounded-xl font-extrabold text-base bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white shadow-lg transition active:scale-95">
+                Yarışmaya Başla
+            </button>
+        </div>
+
+        <!-- Kurulum & GitHub Bilgisi -->
+        <button onclick="toggleModal('modal-install', true)" class="text-center text-xs text-muted underline hover:opacity-80">
+            📱 Telefona Uygulama Gibi Nasıl Yüklenir? (Çevrimdışı)
+        </button>
+    </main>
+
+    <!-- OYUN EKRANI (STANDART KELİME BULMA) -->
+    <section id="screen-game" class="hidden flex-1 w-full max-w-lg mx-auto px-3 py-2 flex flex-col justify-between">
+        <!-- Üst Bilgi Paneli (Süre, Puan, Tur) -->
+        <div class="flex items-center justify-between card-bg border rounded-xl px-4 py-2 my-1">
+            <div class="flex flex-col">
+                <span id="game-mode-label" class="text-[11px] font-bold uppercase text-muted">Klasik Mod</span>
+                <span id="game-round-label" class="text-sm font-extrabold">5 Harfli Kelime</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <span class="text-[10px] uppercase text-muted block" id="ui-score-label">Puan</span>
+                    <span id="game-score" class="text-base font-black text-green-400">0</span>
+                </div>
+                <div class="w-12 h-12 rounded-full border-4 border-amber-500 flex items-center justify-center font-black text-lg" id="game-timer">
+                    45
+                </div>
+            </div>
+        </div>
+
+        <!-- Oyun Izgarası (5 Satır x N Harf) -->
+        <div id="board-container" class="flex-1 flex flex-col items-center justify-center my-2 gap-1.5">
+            <!-- JS ile doldurulacak -->
+        </div>
+
+        <!-- Ekran Klavyesi -->
+        <div id="keyboard-container" class="w-full pb-2 space-y-1.5">
+            <!-- JS ile doldurulacak -->
+        </div>
+    </section>
+
+    <!-- YARIŞMA MODU: ANIMSATICI HIZLI KELİME EKRANI (BONUS TURU) -->
+    <section id="screen-bonus" class="hidden flex-1 w-full max-w-lg mx-auto px-4 py-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between card-bg border rounded-xl px-4 py-2">
+            <div>
+                <span class="text-xs font-bold text-amber-400 uppercase">⚡ Hızlı Kelime Turu</span>
+                <h3 class="text-sm font-extrabold" id="bonus-stage-title">1. Tur Sonu Bonusu</h3>
+            </div>
+            <div class="w-12 h-12 rounded-full border-4 border-red-500 flex items-center justify-center font-black text-lg" id="bonus-timer">
+                40
+            </div>
+        </div>
+
+        <div class="card-bg border rounded-2xl p-5 text-center space-y-4 my-auto shadow-xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 text-xs font-bold">ANIMSATICI İPUCU</span>
+            <p id="bonus-clue" class="text-lg font-bold leading-snug">
+                İpucu cümlesi buraya gelecek...
+            </p>
+
+            <!-- Hızlı Açılan Harf Kutuları -->
+            <div id="bonus-tiles" class="flex flex-wrap justify-center gap-1.5 py-3">
+                <!-- JS ile doldurulacak -->
+            </div>
+
+            <div class="space-y-3 pt-2">
+                <input type="text" id="bonus-input" autocomplete="off" placeholder="Cevabı buraya yaz..." class="w-full px-4 py-3 rounded-xl text-center font-black text-lg uppercase tracking-widest bg-black/30 border focus:outline-none focus:border-green-500" style="border-color: var(--border);">
+                <button onclick="submitBonusGuess()" class="w-full py-3.5 rounded-xl bg-green-600 hover:bg-green-500 text-white font-black text-base shadow-lg transition active:scale-95">
+                    TAHMİN ET
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- TUR / OYUN SONU SONUÇ EKRANI -->
+    <div id="modal-result" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
+        <div class="card-bg border rounded-3xl p-6 max-w-sm w-full text-center space-y-5 shadow-2xl">
+            <div id="result-emoji" class="text-5xl">🎉</div>
+            <div>
+                <h3 id="result-title" class="text-2xl font-black">Harika!</h3>
+                <p id="result-desc" class="text-sm text-muted mt-1">Kelimeyi doğru bildin.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-black/20 border" style="border-color: var(--border);">
+                <span class="text-xs text-muted block">Doğru Kelime</span>
+                <span id="result-word" class="text-2xl font-black tracking-widest text-green-400">HAVUÇ</span>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="goHome()" class="flex-1 py-3 rounded-xl font-bold border card-bg hover:opacity-80">Ana Menü</button>
+                <button id="result-next-btn" onclick="handleNextStep()" class="flex-1 py-3 rounded-xl font-black bg-green-600 hover:bg-green-500 text-white shadow-lg">Devam Et</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AYARLAR MODALI -->
+    <div id="modal-settings" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="card-bg border rounded-3xl p-6 max-w-sm w-full space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border);">
+                <h3 id="ui-settings-title" class="text-xl font-black">Ayarlar</h3>
+                <button onclick="toggleModal('modal-settings', false)" class="p-1 text-muted hover:text-white text-xl font-bold">✕</button>
+            </div>
+
+            <!-- Tema Seçimi -->
+            <div class="space-y-2">
+                <label id="ui-theme-label" class="text-xs font-bold uppercase text-muted">Tema Rengi</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setTheme('theme-navy')" class="py-2.5 rounded-xl font-bold text-xs bg-[#0f172a] text-white border-2 border-blue-500">Lacivert</button>
+                    <button onclick="setTheme('theme-black')" class="py-2.5 rounded-xl font-bold text-xs bg-black text-white border border-neutral-700">Siyah</button>
+                    <button onclick="setTheme('theme-coffee')" class="py-2.5 rounded-xl font-bold text-xs bg-[#36241d] text-[#fdf8f5] border border-amber-700">Kahve</button>
+                </div>
+            </div>
+
+            <!-- Dil Seçimi -->
+            <div class="space-y-2">
+                <label id="ui-lang-label" class="text-xs font-bold uppercase text-muted">Oyun Dili / Sözlük</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btn-lang-tr" onclick="setLanguage('tr')" class="py-2.5 rounded-xl font-bold text-sm bg-green-600 text-white">🇹🇷 Türkçe</button>
+                    <button id="btn-lang-en" onclick="setLanguage('en')" class="py-2.5 rounded-xl font-bold text-sm card-bg border">🇬🇧 English</button>
+                </div>
+            </div>
+
+            <!-- Süre / Zorluk Ayarı -->
+            <div class="space-y-2">
+                <label id="ui-diff-label" class="text-xs font-bold uppercase text-muted">Süre Zorluğu</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="btn-diff-easy" onclick="setDifficulty('easy')" class="py-2 rounded-xl font-bold text-xs card-bg border">Kolay (60s)</button>
+                    <button id="btn-diff-normal" onclick="setDifficulty('normal')" class="py-2 rounded-xl font-bold text-xs bg-blue-600 text-white">Normal (40s)</button>
+                    <button id="btn-diff-hard" onclick="setDifficulty('hard')" class="py-2 rounded-xl font-bold text-xs card-bg border">Zor (25s)</button>
+                </div>
+            </div>
+
+            <button onclick="toggleModal('modal-settings', false)" class="w-full py-3 rounded-xl font-black bg-blue-600 text-white">Tamam</button>
+        </div>
+    </div>
+
+    <!-- TELEFONA KURULUM (PWA & GITHUB) BİLGİ MODALI -->
+    <div id="modal-install" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="card-bg border rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl text-sm">
+            <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--border);">
+                <h3 class="text-lg font-black">📱 Uygulama Olarak Yükle</h3>
+                <button onclick="toggleModal('modal-install', false)" class="text-muted font-bold text-lg">✕</button>
+            </div>
+            <p class="text-muted leading-relaxed">
+                GitHub hesabında bu dosyayı <b>index.html</b> olarak yükleyip <b>GitHub Pages</b>'i aktif ettiğinde sana özel bir link oluşur.
+            </p>
+            <ol class="list-decimal list-inside space-y-2 text-xs text-muted">
+                <li>Oluşan linki telefonunun tarayıcısında (Chrome veya Safari) aç.</li>
+                <li>Tarayıcı menüsünden <b>"Ana Ekrana Ekle" (Add to Home Screen)</b> seçeneğine bas.</li>
+                <li>Uygulama telefonunun menüsüne <b>Bingo</b> ikonuyla gelir ve internetsiz bile çalışır!</li>
+            </ol>
+            <button onclick="toggleModal('modal-install', false)" class="w-full py-2.5 rounded-xl font-bold bg-green-600 text-white">Anladım</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. KAPSAMLI KELİME HAVUZU VE SÖZLÜK (TR & EN)
+        // ==========================================
+        const DICTIONARY = {
+            tr: {
+                4: ["AĞAÇ", "KEDİ", "MASA", "KAPI", "ELMA", "OKUL", "DENİZ", "MAVİ", "SARI", "KALE", "GEMİ", "UÇAK", "TREN", "KÖPRÜ", "YILDIZ", "AYNA", "SAAT", "KUPA", "BİNA", "KÖPEK", "KUŞU", "FARE", "ARSLAN", "BALIK", "ÇİÇEK", "BÖCEK", "BULUT", "YAĞMUR", "RÜZGAR", "GÜNEŞ", "KİTAP", "KALEM", "DEFTER", "ÇANTA", "SILGİ", "TAHTA", "KURS", "DERS", "SINAV", "SORU", "CEVAP", "BİLGİ", "ZEKA", "AKIL", "FİKİR", "PLAN", "PROJE", "OYUN", "SPOR", "KOŞU", "YÜZME", "TENİS", "GOLF", "BOKS", "GÜREŞ", "JUDO", "KANO", "YELKEN", "KAMP", "ÇADIR", "ATEŞ", "ODUN", "KÖMÜR", "KÜLÜ", "DUMAN", "ALEV", "ISIK", "LAMBA", "MUMU", "FENER", "PİL", "KABLO", "PRİZ", "FİŞİ", "EKRAN", "TUŞU", "FARE", "KASA", "DİSK", "AĞI", "SİTE", "LİNK", "KODU", "VERİ", "DOSYA", "KLASÖR", "YAZI", "RESİM", "VİDEO", "SESİ", "MÜZİK", "ŞARKI", "NOTA", "GİTAR", "PİYANO", "KEMAN", "FLÜT", "DAVUL", "ZİL", "SAZ", "UD", "NEY", "KANUN", "TULUM", "HORON", "HALAY", "ZEYBEK", "DANS", "BALE", "TİYATRO", "SİNEMA", "FİLM", "DİZİ", "SAHNE", "PERDE", "ROLÜ", "OYUNCU", "YÖNETMEN", "SENARYO", "KAMERA", "IŞIK", "SES", "KURGU", "EFEKT", "AFİŞ", "BİLET", "KOLTUK", "SALON", "FUAYE", "KAFE", "ÇAY", "KAHVE", "SÜT", "SUYU", "AYRAN", "KOLA", "SODA", "MEYVE", "SEBZE", "ET", "TAVUK", "BALIK", "EKMEK", "PEYNİR", "ZEYTİN", "YUMURTA", "BAL", "REÇEL", "TEREYAĞ", "KAYMAK", "YOĞURT", "ÇORBA", "PİLAV", "MAKARNA", "BÖREK", "POĞAÇA", "SİMİT", "KEBAP", "DÖNER", "KÖFTE", "LAHMACUN", "PİDE", "MANTI", "DOLMA", "SARMA", "TATLI", "BAKLAVA", "KÜNEFE", "SÜTLAÇ", "KAZANDİBİ", "HELVA", "LOKUM", "ŞEKER", "ÇİKOLATA", "PASTA", "KEK", "KURABİYE", "DONDURMA"].filter(w => w.length === 4),
+                5: ["HAVUÇ", "HASAN", "KALEM", "KİTAP", "ÇİÇEK", "GÜNEŞ", "BULUT", "DENİZ", "ORMAN", "NEHİR", "KÖPRÜ", "ŞEHİR", "SOKAK", "CADDE", "BAHÇE", "TARLA", "ÇİFTÇİ", "DOKTOR", "AVUKAT", "MİMAR", "YAZAR", "ŞAİR", "RESSAM", "MÜZİK", "ŞARKI", "TÜRKÜ", "ROMAN", "HİKAYE", "MASAL", "DERGİ", "GAZETE", "HABER", "RADYO", "EKRAN", "TELEFON", "BİLGİ", "SİSTEM", "YAZILIM", "DONANIM", "İNTERNET", "KLAVYE", "EKRAN", "MONİTÖR", "YAZICI", "TARAYICI", "KAMERA", "MİKROFON", "HOPARLÖR", "KULAKLIK", "BATARYA", "ŞARJ", "KABLO", "MODEM", "SUNUCU", "BULUT", "VERİ", "ŞİFRE", "HESAP", "PROFİL", "MESAJ", "SOHBET", "GRUP", "KANAL", "VİDEO", "FOTOĞRAF", "ALBÜM", "ARŞİV", "BELGE", "RAPOR", "TABLO", "GRAFİK", "SUNUM", "TOPLANTI", "PROJE", "GÖREV", "HEDEF", "BAŞARI", "ÖDÜL", "KUPA", "MADALYA", "ŞAMPİYON", "TAKIM", "OYUNCU", "HAKEM", "SEYİRCİ", "STADYUM", "SAHA", "KALE", "TOP", "GOL", "PAS", "ŞUT", "FAUL", "PENALTI", "KORNER", "OFSAYT", "ANTRENÖR", "LİDER", "KAPTAN", "YEDEK", "TRANSFER", "SÖZLEŞME", "LİG", "TURNUVA", "FİNAL", "YARI", "ÇEYREK", "ELEME", "GRUP", "PUAN", "AVERAJ", "SIRALAMA", "KÜME", "DÜŞME", "ÇIKMA", "YÜKSELME", "TARAFTAR", "TEZAHÜRAT", "BAYRAK", "FORMA", "ATKI", "BERE", "ELDİVEN", "AYAKKABI", "ÇORAP", "PANTOLON", "GÖMLEK", "CEKET", "KABAN", "MONT", "KAZAK", "HIRKA", "TIŞÖRT", "ŞORT", "ETEK", "ELBİSE", "TAKIM", "KRAVAT", "PAPYON", "KEMER", "CÜZDAN", "ÇANTA", "VALİZ", "BAVUL", "GÖZLÜK", "SAAT", "YÜZÜK", "KÜPE", "KOLYE", "BİLEZİK", "BROŞ", "TOKA", "ŞAPKA", "KASKET", "ŞEMSİYE", "BASTON", "ANAHTAR", "KİLİT", "KAPI", "PENCERE", "PERDE", "HALI", "KİLİM", "KOLTUK", "KANEPE", "YATAK", "YORGAN", "YASTIK", "ÇARŞAF", "BATTANİYE", "DOLAP", "ÇEKMECE", "RAF", "MASA", "SANDALYE", "TABURE", "SEHPA", "AYNA", "TABLO", "VAZO", "SAKS", "LAMBA", "AVİZE", "ABAJUR", "SAAT", "TAKVİM", "TERMOMETRE"].filter(w => w.length === 5),
+                6: ["BARDAK", "TABAK", "ÇATAL", "BIÇAK", "KAŞIK", "TENCERE", "TAVA", "ÇAYDANLIK", "KAHVE", "ŞEKER", "TUZLUK", "BİBERLİK", "PEÇETE", "ÖRTÜ", "TEPSİ", "SÜRAHİ", "KAVANOZ", "ŞİŞE", "KUTU", "POŞET", "SEPET", "KOVA", "SÜPÜRGE", "FARAŞ", "PASPAS", "DETERJAN", "SABUN", "ŞAMPUAN", "HAVLU", "BORNOZ", "LİF", "TARAK", "FIRÇA", "MACUN", "JİLET", "KÖPÜK", "PARFÜM", "KOLONYA", "KREM", "LOSYON", "MAKYAJ", "RUJ", "OJE", "ASETON", "PAMUK", "YARA", "BANDI", "İLAÇ", "ŞURUP", "HAP", "İĞNE", "SARG", "DERECE", "TANSİYON", "DOKTOR", "HEMŞİRE", "HASTA", "HASTANE", "KLİNİK", "ECZANE", "AMBULANS", "SEDYE", "TEKERLEKLİ", "SANDALYE", "KOLTUK", "DEĞNEK", "ALÇI", "AMELİYAT", "NARKOZ", "TESHİS", "TEDAVİ", "REÇETE", "TAHLİL", "RÖNTGEN", "ULTRASON", "EMAR", "TOMOGRAFİ", "AŞI", "VİRÜS", "BAKTERİ", "MİKROP", "SALGIN", "MASKE", "MESAFE", "TEMİZLİK", "HİJYEN", "SAĞLIK", "SPOR", "DİYET", "BESLENME", "VİTAMİN", "MİNERAL", "PROTEİN", "KARBONHİDRAT", "YAĞ", "KALORİ", "KİLO", "BOY", "YAŞ", "CİNSİYET", "KAN", "GRUBU", "NABIZ", "SOLUNUM", "KALP", "AKCİĞER", "KARACİĞER", "BÖBREK", "MİDE", "BAĞIRSAK", "BEYİN", "SİNİR", "KAS", "KEMİK", "EKLEM", "DAMAR", "DERİ", "GÖZ", "KULAK", "BURUN", "AĞIZ", "DİL", "DİŞ", "DUDAK", "YANAK", "ALIN", "KAŞ", "KİRPİK", "SAÇ", "SAKAL", "BIYIK", "BOYUN", "OMUZ", "KOL", "DİRSEK", "BİLEK", "EL", "PARMAK", "TIRNAK", "GÖĞÜS", "SIRT", "BEL", "KARIN", "KALÇA", "BACAK", "DİZ", "AYAK", "TOPUK"].filter(w => w.length === 6),
+                7: ["BİLGİSAYAR", "TELEVİZYON", "BUZDOLABI", "ÇAMAŞIR", "BULAŞIK", "MAKİNESİ", "ELEKTRİK", "SÜPÜRGESİ", "ÜTÜ", "FIRIN", "OCAK", "DAVLUMBAZ", "MİKRODALGA", "TOST", "KAHVE", "ÇAY", "SU", "ISITICI", "KLİMA", "VANTİLATÖR", "SOBA", "KALORİFER", "DOĞALGAZ", "KOMBİ", "ŞOFBEN", "TERMOSİFON", "MUSLUK", "BATARYA", "LAVABO", "KÜVET", "DUŞAKABİN", "TUVALET", "CLOZET", "AYNA", "DOLAP", "HİLTON", "SERAMİK", "FAYANS", "PARKE", "LAMİNANT", "HALIFLEKS", "MERMER", "GRANİT", "BETON", "TUĞLA", "KİREMİT", "ÇATI", "BACA", "OLUK", "PENCERE", "PANJUR", "STOR", "JALUZİ", "TÜL", "FON", "KORNİŞ", "KAPI", "KOLU", "KİLİT", "ANAHTAR", "MENTEŞE", "EŞİK", "BALKON", "TERAS", "VERANDA", "BAHÇE", "ÇİT", "DUVAR", "GARAJ", "OTOPARK", "ASANSÖR", "MERDİVEN", "BASAMAK", "KORKULUK", "TRABZAN", "KORİDOR", "ANTR", "HOL", "SALON", "OTURMA", "ODASI", "YATAK", "ÇOCUK", "MİSAFİR", "ÇALIŞMA", "MUTFAK", "BANYO", "KİLER", "BODRUM", "ÇATI", "KATI", "DAİRE", "APARTMAN", "SİTE", "BİNA", "PLAZA", "GÖKDELEN", "VİLLA", "KÖŞK", "YALI", "KONAK", "SARAY", "KALE", "SUR", "BURÇ", "KULE", "KÖPRÜ", "TÜNEL", "VİYADÜK", "OTOYOL", "CADDE", "SOKAK", "BULVAR", "MEYDAN", "PARK", "ORMAN", "KORU", "MESİRE", "PİKNİK", "ALANI", "ÇOCUK", "PARKI", "SPOR", "SALONU", "STADYUM", "HİPODROM", "PİST", "HAVUZ", "PLAJ", "SAHİL", "KUMSAL", "İSKELE", "LİMAN", "MARİNA", "TERSANE", "DENİZ", "FENERİ", "ADA", "YARIMADA", "KÖRFEZ", "BURUN", "BOĞAZ", "KANAL", "GÖL", "BARAJ", "GÖLET", "AKARSU", "NEHİR", "IRMAK", "ÇAY", "DERE", "ŞELALE", "ÇAĞLAYAN", "KAYNAK", "PINAR", "ÇEŞME", "KUYU", "SARNIÇ", "SU", "KEMERİ", "DAĞ", "TEPE", "YAMAÇ", "ZİRVE", "DORUK", "VADİ", "KANYON", "OV", "PLATO", "YAYLA", "BOZKIR", "ÇÖL", "VAHA", "BUZUL", "YANARDAĞ", "KRATER", "MAĞARA", "OBRUK", "TRAVERTEN", "PERİ", "BACASI"].filter(w => w.length === 7),
+                bonus: [
+                    { clue: "Sabah kahvaltılarının vazgeçilmezi, susamlı ve yuvarlak hamur işi", word: "SİMİT" },
+                    { clue: "Gökyüzünde yağmur sonrası beliren yedi renkli doğa olayı", word: "GÖKKUŞAĞI" },
+                    { clue: "Kitapların ödünç alındığı ve sessizce okunduğu kültür mekanı", word: "KÜTÜPHANE" },
+                    { clue: "Denizlerde yön bulmaya yarayan, mıknatıslı iğnesi olan alet", word: "PUSULA" },
+                    { clue: "Türkiye'nin en yüksek dağı ve efsanelere konu olan zirvesi", word: "AĞRI DAĞI" },
+                    { clue: "Kış uykusuna yatan, balı çok seven iri orman hayvanı", word: "BOZAYI" }
+                ]
+            },
+            en: {
+                4: ["BOOK", "TREE", "STAR", "MOON", "GAME", "PLAY", "TIME", "WORD", "FIRE", "WIND", "RAIN", "SNOW", "COLD", "WARM", "BLUE", "GOLD", "SILVER", "IRON", "WOOD", "ROCK", "SAND", "WAVE", "SHIP", "BOAT", "FISH", "BIRD", "WOLF", "BEAR", "LION", "DEER", "FROG", "DUCK", "SWAN", "HAWK", "DOVE", "CROW", "OWLS", "BEES", "ANTS", "MOTH", "WASP", "CRAB", "SEAL", "WHALE", "SHARK", "TUNA", "PIKE", "BASS", "CARP", "EELS", "CLAM", "KELP", "REEF", "TIDE", "FOAM", "MIST", "FOGS", "HAIL", "GALE", "GUST", "BREEZE", "CALM", "HEAT", "GLOW", "BEAM", "RAYS", "DUSK", "DAWN", "NOON", "DARK", "LITE", "LAMP", "BULB", "WIRE", "PLUG", "FUSE", "VOLT", "WATT", "OHMS", "ATOM", "IONS", "CELL", "GENE", "BONE", "SKIN", "HAIR", "EYES", "EARS", "NOSE", "LIPS", "CHIN", "NECK", "ARMS", "HAND", "PALM", "FIST", "NAIL", "LEGS", "KNEE", "FOOT", "TOES", "HEEL", "SOLE", "BACK", "RIBS", "LUNG", "VEIN", "MIND", "SOUL", "HOPE", "LOVE", "FEAR", "RAGE", "JOY", "GLEE", "CARE", "KIND", "NICE", "GOOD", "BEST", "FINE", "COOL", "NEAT", "FAST", "SLOW", "HIGH", "DEEP", "WIDE", "LONG", "TALL", "TINY", "HUGE", "VAST", "FULL", "PURE", "TRUE", "REAL", "FREE", "SAFE", "SURE", "EASY", "HARD", "FIRM", "SOFT", "LOUD", "MUTE", "WILD", "TAME", "RARE", "RICH", "POOR", "WISE", "BOLD", "BRAVE", "CALM"].filter(w => w.length === 4),
+                5: ["APPLE", "GRAPE", "LEMON", "MANGO", "PEACH", "BERRY", "MELON", "OLIVE", "ONION", "BREAD", "TOAST", "PIZZA", "PASTA", "SALAD", "SOUP", "STEAK", "BACON", "CHICKEN", "WATER", "JUICE", "COFFEE", "SUGAR", "HONEY", "CREAM", "CHEESE", "BUTTER", "YOGURT", "FLOUR", "WHEAT", "GRAIN", "RICE", "BEANS", "CORN", "PEAS", "NUTS", "SEEDS", "HERBS", "SPICE", "SALT", "PEPPER", "CHILI", "GARLIC", "GINGER", "MINT", "BASIL", "THYME", "SAGE", "CLOVE", "COCOA", "CANDY", "SWEET", "CAKE", "PIE", "TART", "COOKIE", "DONUT", "JELLY", "SYRUP", "SAUCE", "GRAVY", "BROTH", "STOCK", "ROAST", "GRILL", "FRY", "BAKE", "BOIL", "STEAM", "SLICE", "DICE", "CHOP", "MINCE", "GRATE", "PEEL", "CORE", "MASH", "WHISK", "STIR", "POUR", "SERVE", "TASTE", "SMELL", "SIGHT", "SOUND", "TOUCH", "HEART", "BRAIN", "POWER", "LIGHT", "SPACE", "EARTH", "WORLD", "OCEAN", "RIVER", "MOUNT", "CLOUD", "STORM", "FLAME", "SPARK", "SMOKE", "STONE", "METAL", "GLASS", "PAPER", "CLOTH", "LEATHER", "PLASTIC", "RUBBER", "PAINT", "BRUSH", "COLOR", "SHAPE", "LINES", "POINT", "ANGLE", "CURVE", "ROUND", "SQUARE", "BLOCK", "BRICK", "HOUSE", "TOWER", "BRIDGE", "TRAIN", "PLANE", "TRUCK", "WHEEL", "MOTOR", "ENGINE", "SPEED", "TRACK", "ROUTE", "MAP", "GUIDE", "NORTH", "SOUTH", "EAST", "WEST", "CLOCK", "WATCH", "TIMER", "ALARM", "NIGHT", "TODAY", "MONTH", "YEARS", "YOUNG", "ELDER", "CHILD", "HUMAN", "WOMAN", "PARTY", "MUSIC", "DANCE", "PIANO", "GUITAR", "DRUMS", "FLUTE", "VOICE", "STAGE", "MOVIE", "ACTOR", "SCENE", "STORY", "NOVEL", "POEMS", "WORDS", "WRITE", "READS", "LEARN", "STUDY", "CLASS", "GRADE", "TESTS", "SCORE", "PRIZE", "MEDAL", "CROWN", "QUEEN", "ROYAL", "GUARD", "SWORD", "SHIELD", "ARMOR", "MAGIC", "SPELL", "GHOST", "WITCH", "DRAGON", "ANGEL", "DEMON", "DREAM", "SLEEP", "AWAKE", "SMILE", "LAUGH", "HAPPY", "PROUD", "PEACE", "TRUST", "TRUTH", "FAITH", "GRACE"].filter(w => w.length === 5),
+                6: ["PLANET", "GALAXY", "ROCKET", "METEOR", "SATURN", "URANUS", "SYSTEM", "ORBIT", "COSMOS", "ENERGY", "MATTER", "PROTON", "NEUTRON", "CARBON", "OXYGEN", "HELIUM", "SILVER", "COPPER", "BRONZE", "NICKEL", "COBALT", "QUARTZ", "MARBLE", "GRANITE", "GRAVEL", "PEBBLE", "CANYON", "VALLEY", "DESERT", "FOREST", "JUNGLE", "ISLAND", "SHORE", "HARBOR", "ANCHOR", "VOYAGE", "SAILOR", "CAPTAIN", "PIRATE", "TREASURE", "CASTLE", "PALACE", "TEMPLE", "CHURCH", "MUSEUM", "MARKET", "STREET", "AVENUE", "SQUARE", "GARDEN", "MEADOW", "FLOWER", "BLOSSOM", "BRANCH", "LEAVES", "ROOTS", "TRUNK", "TIMBER", "BAMBOO", "CACTUS", "ORCHID", "VIOLET", "LILY", "TULIP", "DAISY", "POPPY", "CLOVER", "FERN", "MOSS", "ALGAE", "FUNGUS", "RABBIT", "TURTLE", "MONKEY", "DONKEY", "CAMEL", "ZEBRA", "GIRAFFE", "TIGER", "PANTHER", "JAGUAR", "CHEETAH", "COUGAR", "BOBCAT", "HYENA", "JACKAL", "COYOTE", "BADGER", "WEASEL", "FERRET", "OTTER", "BEAVER", "GOPHER", "MARMOT", "SQUIRREL", "CHIPMUNK", "HAMSTER", "GERBIL", "GUINEA", "PIGEON", "PARROT", "CANARY", "FALCON", "EAGLE", "VULTURE", "CONDOR", "PELICAN", "STORK", "HERON", "CRANE", "FLAMINGO", "PENGUIN", "OSTRICH", "EMU", "KIWI", "LIZARD", "IGUANA", "GECKO", "PYTHON", "COBRA", "VIPER", "MAMBA", "BOA", "TOAD", "NEWT", "SALMON", "TROUT", "PERCH", "COD", "HADDOCK", "HALIBUT", "SOLE", "FLOUNDER", "MACKEREL", "SARDINE", "ANCHOVY", "HERRING", "MULLET", "SNAPPER", "GROUPER", "MARLIN", "SWORDFISH", "STINGRAY", "OCTOPUS", "SQUID", "LOBSTER", "SHRIMP", "PRAWN", "OYSTER", "MUSSEL", "SCALLOP", "URCHIN", "STARFISH", "CORAL", "SPONGE", "JELLYFISH"].filter(w => w.length === 6),
+                7: ["DIAMOND", "EMERALD", "SAPPHIRE", "CRYSTAL", "MINERAL", "VOLCANO", "GLACIER", "ICEBERG", "TSUNAMI", "TORNADO", "HURRICANE", "CYCLONE", "MONSOON", "DROUGHT", "CLIMATE", "WEATHER", "SUNRISE", "SUNSET", "ECLIPSE", "HORIZON", "EQUATOR", "COMPASS", "CAPTAIN", "SOLDIER", "WARRIOR", "KNIGHT", "ARCHER", "HUNTER", "FARMER", "BAKER", "BUTCHER", "TAILOR", "COBBLER", "CARPENTER", "PLUMBER", "PAINTER", "SCULPTOR", "ARTIST", "AUTHOR", "POET", "SINGER", "DANCER", "ACTOR", "DIRECTOR", "PRODUCER", "ENGINEER", "SCIENTIST", "CHEMIST", "BIOLOGIST", "PHYSICIST", "DOCTOR", "SURGEON", "DENTIST", "NURSE", "PHARMACIST", "LAWYER", "JUDGE", "POLICE", "OFFICER", "DETECTIVE", "SHERIFF", "MARSHAL", "SENATOR", "MINISTER", "PRESIDENT", "EMPEROR", "MONARCH", "KINGDOM", "EMPIRE", "COUNTRY", "NATION", "CAPITAL", "VILLAGE", "SUBURB", "DISTRICT", "PROVINCE", "TERRITORY", "BORDER", "CUSTOMS", "PASSPORT", "TICKET", "LUGGAGE", "BAGGAGE", "SUITCASE", "BACKPACK", "WALLET", "POCKET", "JACKET", "SWEATER", "TROUSERS", "UNIFORM", "COSTUME", "HELMET", "GLASSES", "EARRING", "NECKLACE", "BRACELET", "PENDANT", "PERFUME", "SHAMPOO", "TOWEL", "BLANKET", "PILLOW", "MATTRESS", "CURTAIN", "CARPET", "CUSHION", "CABINET", "WARDROBE", "DRESSER", "BOOKCASE", "COUNTER", "KITCHEN", "BEDROOM", "BATHROOM", "HALLWAY", "BALCONY", "TERRACE", "CHIMNEY", "CEILING", "WINDOW", "DOORWAY", "STAIRWAY", "ELEVATOR", "ESCALATOR", "SIDEWALK", "HIGHWAY", "FREEWAY", "TUNNEL", "VIADUCT", "AIRPORT", "STATION", "TERMINAL", "HARBOR", "DOCKYARD", "FACTORY", "WAREHOUSE", "WORKSHOP", "STUDIO", "GALLERY", "THEATER", "CINEMA", "STADIUM", "ARENA", "GYMNASIUM", "LIBRARY", "ACADEMY", "COLLEGE", "UNIVERSITY", "INSTITUTE", "HOSPITAL", "PHARMACY", "BAKERY", "GROCERY", "BUTCHERY", "FLORIST", "JEWELER"].filter(w => w.length === 7),
+                bonus: [
+                    { clue: "A tall machine with blades that turns wind into electricity", word: "WINDMILL" },
+                    { clue: "The natural satellite that orbits around planet Earth", word: "MOONLIGHT" },
+                    { clue: "A large building where books are kept for people to read", word: "LIBRARY" },
+                    { clue: "Frozen water crystals that fall from clouds in winter", word: "SNOWFLAKE" },
+                    { clue: "A colorful arc in the sky caused by sunlight hitting rain", word: "RAINBOW" }
+                ]
+            }
+        };
+
+        // Klavye Düzenleri
+        const KEYBOARDS = {
+            tr: [
+                ["E", "R", "T", "Y", "U", "I", "O", "P", "Ğ", "Ü"],
+                ["A", "S", "D", "F", "G", "H", "J", "K", "L", "Ş", "İ"],
+                ["ENTER", "Z", "C", "V", "B", "N", "M", "Ö", "Ç", "DEL"]
+            ],
+            en: [
+                ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+                ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+                ["ENTER", "Z", "X", "C", "V", "B", "N", "M", "DEL"]
+            ]
+        };
+
+        // Çeviri Metinleri
+        const UI_TEXT = {
+            tr: {
+                welcome: "Hoş Geldin!",
+                subtitle: "Kelimeleri 5 hakta bul, süreyi yen ve şampiyon ol.",
+                classicTitle: "Klasik Mod",
+                classicDesc: "Harf sayısını seç ve antrenman yap",
+                compTitle: "Yarışma Modu",
+                compDesc: "4-5-6-7 harfli turlar ve anımsatıcı hızlı kelimeler!",
+                btnComp: "Yarışmaya Başla",
+                scoreLabel: "Puan",
+                settingsTitle: "Ayarlar",
+                themeLabel: "Tema Rengi",
+                langLabel: "Oyun Dili / Sözlük",
+                diffLabel: "Süre Zorluğu",
+                notInDict: "Bu kelime sözlükte yok!",
+                shortWord: "Eksik harf var!",
+                timeUp: "Süre Doldu!",
+                winTitle: "Tebrikler!",
+                loseTitle: "Bilemedin!",
+                nextBtn: "Sonraki Kelime",
+                bonusBtn: "Hızlı Kelime Turu",
+                compWin: "ŞAMPİYON OLDUN!"
+            },
+            en: {
+                welcome: "Welcome!",
+                subtitle: "Guess the word in 5 tries, beat the clock and win.",
+                classicTitle: "Classic Mode",
+                classicDesc: "Choose word length and practice",
+                compTitle: "Competition Mode",
+                compDesc: "4-5-6-7 letter rounds & rapid clue words!",
+                btnComp: "Start Competition",
+                scoreLabel: "Score",
+                settingsTitle: "Settings",
+                themeLabel: "Theme Color",
+                langLabel: "Game Language / Dictionary",
+                diffLabel: "Timer Difficulty",
+                notInDict: "Word not in dictionary!",
+                shortWord: "Not enough letters!",
+                timeUp: "Time's Up!",
+                winTitle: "Awesome!",
+                loseTitle: "Out of Tries!",
+                nextBtn: "Next Word",
+                bonusBtn: "Rapid Word Round",
+                compWin: "YOU ARE THE CHAMPION!"
+            }
+        };
+
+        // ==========================================
+        // 2. OYUN DURUMU (STATE)
+        // ==========================================
+        let state = {
+            lang: 'tr',
+            theme: 'theme-navy',
+            difficulty: 'normal', // easy: 60s, normal: 40s, hard: 25s
+            mode: 'classic', // 'classic' | 'competition'
+            wordLength: 5,
+            targetWord: '',
+            currentRow: 0,
+            currentGuess: [],
+            knownCorrect: [], // Doğru yeri bilinen harfler (bir sonraki satırda ipucu olarak görünür)
+            score: 0,
+            timer: 40,
+            timerInterval: null,
+            isGameOver: false,
+            // Yarışma modu özel değişkenleri
+            compStage: 4, // 4, 5, 6, 7
+            compWordsSolvedInStage: 0, // Her turda 2 kelime çözülünce bonus tura geçer
+            bonusTarget: '',
+            bonusRevealed: [],
+            bonusInterval: null
+        };
+
+        // ==========================================
+        // 3. AYARLAR VE TEMA FONKSİYONLARI
+        // ==========================================
+        function setTheme(themeName) {
+            state.theme = themeName;
+            document.body.className = `${themeName} min-h-screen flex flex-col justify-between overflow-x-hidden`;
+            localStorage.setItem('bingo_theme', themeName);
+        }
+
+        function setLanguage(lang) {
+            state.lang = lang;
+            localStorage.setItem('bingo_lang', lang);
+            document.getElementById('btn-lang-tr').className = lang === 'tr' ? 'py-2.5 rounded-xl font-bold text-sm bg-green-600 text-white' : 'py-2.5 rounded-xl font-bold text-sm card-bg border';
+            document.getElementById('btn-lang-en').className = lang === 'en' ? 'py-2.5 rounded-xl font-bold text-sm bg-green-600 text-white' : 'py-2.5 rounded-xl font-bold text-sm card-bg border';
+            updateUITexts();
+            if (!document.getElementById('screen-game').classList.contains('hidden')) {
+                goHome();
+            }
+        }
+
+        function setDifficulty(diff) {
+            state.difficulty = diff;
+            localStorage.setItem('bingo_diff', diff);
+            ['easy', 'normal', 'hard'].forEach(d => {
+                const btn = document.getElementById(`btn-diff-${d}`);
+                btn.className = d === diff ? 'py-2 rounded-xl font-bold text-xs bg-blue-600 text-white' : 'py-2 rounded-xl font-bold text-xs card-bg border';
+            });
+        }
+
+        function getTimeLimit() {
+            if (state.difficulty === 'easy') return 60;
+            if (state.difficulty === 'hard') return 25;
+            return 40;
+        }
+
+        function updateUITexts() {
+            const t = UI_TEXT[state.lang];
+            document.getElementById('ui-welcome').innerText = t.welcome;
+            document.getElementById('ui-subtitle').innerText = t.subtitle;
+            document.getElementById('ui-classic-title').innerText = t.classicTitle;
+            document.getElementById('ui-classic-desc').innerText = t.classicDesc;
+            document.getElementById('ui-comp-title').innerText = t.compTitle;
+            document.getElementById('ui-comp-desc').innerText = t.compDesc;
+            document.getElementById('ui-btn-comp').innerText = t.btnComp;
+            document.getElementById('ui-score-label').innerText = t.scoreLabel;
+            document.getElementById('ui-settings-title').innerText = t.settingsTitle;
+            document.getElementById('ui-theme-label').innerText = t.themeLabel;
+            document.getElementById('ui-lang-label').innerText = t.langLabel;
+            document.getElementById('ui-diff-label').innerText = t.diffLabel;
+        }
+
+        function toggleModal(id, show) {
+            const el = document.getElementById(id);
+            if (show) el.classList.remove('hidden');
+            else el.classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2000);
+        }
+
+        // ==========================================
+        // 4. EKRAN YÖNETİMİ VE OYUN BAŞLATMA
+        // ==========================================
+        function switchScreen(screenId) {
+            ['screen-menu', 'screen-game', 'screen-bonus'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+            document.getElementById('btn-home').classList.toggle('hidden', screenId === 'screen-menu');
+        }
+
+        function goHome() {
+            clearInterval(state.timerInterval);
+            clearInterval(state.bonusInterval);
+            toggleModal('modal-result', false);
+            switchScreen('screen-menu');
+        }
+
+        function startClassic(length) {
+            state.mode = 'classic';
+            state.wordLength = length;
+            state.score = 0;
+            document.getElementById('game-score').innerText = '0';
+            setupWordRound();
+        }
+
+        function startCompetition() {
+            state.mode = 'competition';
+            state.compStage = 4;
+            state.compWordsSolvedInStage = 0;
+            state.wordLength = 4;
+            state.score = 0;
+            document.getElementById('game-score').innerText = '0';
+            setupWordRound();
+        }
+
+        function setupWordRound() {
+            clearInterval(state.timerInterval);
+            clearInterval(state.bonusInterval);
+            toggleModal('modal-result', false);
+            switchScreen('screen-game');
+
+            const pool = DICTIONARY[state.lang][state.wordLength];
+            state.targetWord = pool[Math.floor(Math.random() * pool.length)];
+            state.currentRow = 0;
+            state.isGameOver = false;
+
+            // Lingo Kuralı: İlk harf en sol üst kutucukta verilir!
+            state.knownCorrect = Array(state.wordLength).fill('');
+            state.knownCorrect[0] = state.targetWord[0];
+            state.currentGuess = [state.targetWord[0]];
+
+            // Üst Etiketler
+            const modeText = state.mode === 'classic'
+                ? (state.lang === 'tr' ? 'Klasik Mod' : 'Classic Mode')
+                : (state.lang === 'tr' ? `Yarışma • ${state.compStage - 3}. Tur (${state.compWordsSolvedInStage + 1}/2)` : `Competition • Round ${state.compStage - 3} (${state.compWordsSolvedInStage + 1}/2)`);
+            const roundText = state.lang === 'tr' ? `${state.wordLength} Harfli Kelime` : `${state.wordLength}-Letter Word`;
+
+            document.getElementById('game-mode-label').innerText = modeText;
+            document.getElementById('game-round-label').innerText = roundText;
+
+            renderBoard();
+            renderKeyboard();
+            startTimer();
+        }
+
+        // ==========================================
+        // 5. IZGARA VE KLAVYE ÇİZİMİ
+        // ==========================================
+        function renderBoard() {
+            const container = document.getElementById('board-container');
+            container.innerHTML = '';
+
+            // Harf sayısına göre kutu boyutu ayarla (mobil uyumlu)
+            const sizeClass = state.wordLength <= 5 ? 'w-12 h-12 sm:w-14 sm:h-14 text-2xl' :
+                              state.wordLength === 6 ? 'w-11 h-11 sm:w-12 sm:h-12 text-xl' :
+                                                       'w-9 h-9 sm:w-11 sm:h-11 text-lg';
+
+            for (let r = 0; r < 5; r++) {
+                const rowDiv = document.createElement('div');
+                rowDiv.id = `row-${r}`;
+                rowDiv.className = 'flex gap-1.5 justify-center';
+
+                for (let c = 0; c < state.wordLength; c++) {
+                    const tile = document.createElement('div');
+                    tile.id = `tile-${r}-${c}`;
+                    tile.className = `${sizeClass} rounded-xl border-2 flex items-center justify-center font-black uppercase transition-all card-bg`;
+
+                    // İlk satırda başlangıç harfini yeşil göster
+                    if (r === 0 && c === 0) {
+                        tile.innerText = state.targetWord[0];
+                        tile.classList.add('tile-correct');
+                    }
+                    rowDiv.appendChild(tile);
+                }
+                container.appendChild(rowDiv);
+            }
+        }
+
+        function renderKeyboard() {
+            const container = document.getElementById('keyboard-container');
+            container.innerHTML = '';
+            const layout = KEYBOARDS[state.lang];
+
+            layout.forEach(row => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'flex justify-center gap-1';
+
+                row.forEach(key => {
+                    const btn = document.createElement('button');
+                    btn.id = `key-${key}`;
+                    const isSpecial = key === 'ENTER' || key === 'DEL';
+                    btn.className = `${isSpecial ? 'px-2.5 sm:px-3.5 text-xs font-extrabold bg-blue-600 text-white' : 'flex-1 max-w-[36px] text-sm sm:text-base font-bold key-bg'} h-11 sm:h-12 rounded-lg shadow active:scale-90 transition flex items-center justify-center`;
+                    btn.innerText = key === 'DEL' ? '⌫' : (key === 'ENTER' ? '✓' : key);
+                    btn.onclick = () => handleKeyPress(key);
+                    rowDiv.appendChild(btn);
+                });
+                container.appendChild(rowDiv);
+            });
+        }
+
+        // ==========================================
+        // 6. HARF GİRİŞİ VE LİNGO KONTROL MANTIĞI
+        // ==========================================
+        function handleKeyPress(key) {
+            if (state.isGameOver) return;
+
+            if (key === 'DEL' || key === 'BACKSPACE') {
+                // İlk harf sabit kalabilir veya silinebilir; Lingo'da kullanıcı ilk harfi de yazabilir ama 1. kutu zaten verilmiştir.
+                // Kullanıcının rahat yazabilmesi için 1. harf otomatik dolu başlar, silerse en az 1 harf kalır.
+                if (state.currentGuess.length > 1) {
+                    state.currentGuess.pop();
+                    updateCurrentRowUI();
+                }
+                return;
+            }
+
+            if (key === 'ENTER') {
+                submitGuess();
+                return;
+            }
+
+            // Harf ekleme (Kelime uzunluğunu geçemez!)
+            if (state.currentGuess.length < state.wordLength && /^[A-ZÇĞİÖŞÜ]$/.test(key)) {
+                state.currentGuess.push(key);
+                updateCurrentRowUI();
+            }
+        }
+
+        // Fiziksel klavye desteği
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('screen-game').classList.contains('hidden')) return;
+            let k = e.key.toLocaleUpperCase(state.lang === 'tr' ? 'tr-TR' : 'en-US');
+            if (k === 'BACKSPACE') handleKeyPress('DEL');
+            else if (k === 'ENTER') handleKeyPress('ENTER');
+            else if (k.length === 1) handleKeyPress(k);
+        });
+
+        function updateCurrentRowUI() {
+            const r = state.currentRow;
+            for (let c = 0; c < state.wordLength; c++) {
+                const tile = document.getElementById(`tile-${r}-${c}`);
+                const typedChar = state.currentGuess[c];
+
+                if (typedChar) {
+                    tile.innerText = typedChar;
+                    tile.classList.remove('tile-hint');
+                    if (c === 0 && typedChar === state.targetWord[0]) {
+                        tile.classList.add('tile-correct');
+                    }
+                    tile.classList.add('tile-pop');
+                    setTimeout(() => tile.classList.remove('tile-pop'), 150);
+                } else if (state.knownCorrect[c]) {
+                    // Bir önceki turlardan yeri kesinleşen harfi hayalet/ipucu yeşil göster
+                    tile.innerText = state.knownCorrect[c];
+                    tile.classList.add('tile-hint');
+                } else {
+                    tile.innerText = '';
+                    tile.classList.remove('tile-hint', 'tile-correct');
+                }
+            }
+        }
+
+        function submitGuess() {
+            const t = UI_TEXT[state.lang];
+
+            // 1. Kural: Oyuncu 5 harfli seçtiyse 4 harfli kelime yazamaz!
+            if (state.currentGuess.length !== state.wordLength) {
+                shakeRow(state.currentRow);
+                showToast(t.shortWord);
+                return;
+            }
+
+            const guessWord = state.currentGuess.join('');
+            const validPool = DICTIONARY[state.lang][state.wordLength];
+
+            // 2. Kural: Oyuncu rastgele harfleri deneyemez, gerçek bir kelime olmalı!
+            if (!validPool.includes(guessWord)) {
+                shakeRow(state.currentRow);
+                showToast(t.notInDict);
+                return;
+            }
+
+            // Harf Eşleştirme Algoritması (Yeşil & Turuncu)
+            const targetArr = state.targetWord.split('');
+            const guessArr = guessWord.split('');
+            const resultColors = Array(state.wordLength).fill('absent');
+            const targetLetterCounts = {};
+
+            targetArr.forEach(ch => {
+                targetLetterCounts[ch] = (targetLetterCounts[ch] || 0) + 1;
+            });
+
+            // Önce tam eşleşenleri (YEŞİL) bul
+            for (let i = 0; i < state.wordLength; i++) {
+                if (guessArr[i] === targetArr[i]) {
+                    resultColors[i] = 'correct';
+                    targetLetterCounts[guessArr[i]]--;
+                    state.knownCorrect[i] = guessArr[i]; // Sonraki satırda otomatik yeşil yanması için kaydet!
+                }
+            }
+
+            // Sonra kelimede olup yeri yanlış olanları (TURUNCU) bul
+            for (let i = 0; i < state.wordLength; i++) {
+                if (resultColors[i] === 'absent' && targetLetterCounts[guessArr[i]] > 0) {
+                    resultColors[i] = 'present';
+                    targetLetterCounts[guessArr[i]]--;
+                }
+            }
+
+            // Kutucukları ve Klavyeyi Boya
+            const r = state.currentRow;
+            for (let i = 0; i < state.wordLength; i++) {
+                const tile = document.getElementById(`tile-${r}-${i}`);
+                const keyBtn = document.getElementById(`key-${guessArr[i]}`);
+
+                tile.classList.remove('tile-hint', 'tile-correct');
+                tile.classList.add('tile-flip');
+
+                if (resultColors[i] === 'correct') {
+                    tile.classList.add('tile-correct');
+                    if (keyBtn) keyBtn.classList.add('tile-correct');
+                } else if (resultColors[i] === 'present') {
+                    tile.classList.add('tile-present');
+                    if (keyBtn && !keyBtn.classList.contains('tile-correct')) {
+                        keyBtn.classList.add('tile-present');
+                    }
+                } else {
+                    tile.classList.add('tile-absent');
+                    if (keyBtn && !keyBtn.classList.contains('tile-correct') && !keyBtn.classList.contains('tile-present')) {
+                        keyBtn.classList.add('tile-absent');
+                    }
+                }
+            }
+
+            // Kazandı mı kontrol et
+            if (guessWord === state.targetWord) {
+                handleWin();
+                return;
+            }
+
+            // Sonraki satıra geç
+            state.currentRow++;
+            if (state.currentRow >= 5) {
+                handleLose(t.loseTitle);
+            } else {
+                // Bir sonraki satırda bilinen harfleri göster ve ilk harfi hazırla
+                state.currentGuess = [state.targetWord[0]];
+                updateCurrentRowUI();
+            }
+        }
+
+        function shakeRow(r) {
+            const rowEl = document.getElementById(`row-${r}`);
+            rowEl.classList.add('row-shake');
+            setTimeout(() => rowEl.classList.remove('row-shake'), 400);
+        }
+
+        // ==========================================
+        // 7. SÜRE VE SONUÇ YÖNETİMİ
+        // ==========================================
+        function startTimer() {
+            state.timer = getTimeLimit();
+            const timerEl = document.getElementById('game-timer');
+            timerEl.innerText = state.timer;
+            timerEl.classList.remove('border-red-500', 'text-red-500');
+
+            state.timerInterval = setInterval(() => {
+                state.timer--;
+                timerEl.innerText = state.timer;
+
+                if (state.timer <= 10) {
+                    timerEl.classList.add('border-red-500', 'text-red-500');
+                }
+
+                if (state.timer <= 0) {
+                    clearInterval(state.timerInterval);
+                    handleLose(UI_TEXT[state.lang].timeUp);
+                }
+            }, 1000);
+        }
+
+        function handleWin() {
+            clearInterval(state.timerInterval);
+            state.isGameOver = true;
+
+            const pointsEarned = (6 - state.currentRow) * 20 + state.timer;
+            state.score += pointsEarned;
+            document.getElementById('game-score').innerText = state.score;
+
+            const t = UI_TEXT[state.lang];
+            document.getElementById('result-emoji').innerText = '🎉';
+            document.getElementById('result-title').innerText = t.winTitle;
+            document.getElementById('result-desc').innerText = `+${pointsEarned} ${t.scoreLabel}`;
+            document.getElementById('result-word').innerText = state.targetWord;
+
+            if (state.mode === 'competition') {
+                state.compWordsSolvedInStage++;
+                if (state.compWordsSolvedInStage >= 2) {
+                    document.getElementById('result-next-btn').innerText = t.bonusBtn;
+                } else {
+                    document.getElementById('result-next-btn').innerText = t.nextBtn;
+                }
+            } else {
+                document.getElementById('result-next-btn').innerText = t.nextBtn;
+            }
+
+            setTimeout(() => toggleModal('modal-result', true), 500);
+        }
+
+        function handleLose(reasonTitle) {
+            clearInterval(state.timerInterval);
+            state.isGameOver = true;
+
+            const t = UI_TEXT[state.lang];
+            document.getElementById('result-emoji').innerText = '😢';
+            document.getElementById('result-title').innerText = reasonTitle;
+            document.getElementById('result-desc').innerText = state.mode === 'competition'
+                ? (state.lang === 'tr' ? 'Yarışma burada sona erdi!' : 'Competition ended here!')
+                : (state.lang === 'tr' ? 'Tekrar dene!' : 'Try again!');
+            document.getElementById('result-word').innerText = state.targetWord;
+            document.getElementById('result-next-btn').innerText = state.mode === 'competition'
+                ? (state.lang === 'tr' ? 'Yeniden Başla' : 'Restart')
+                : t.nextBtn;
+
+            setTimeout(() => toggleModal('modal-result', true), 400);
+        }
+
+        function handleNextStep() {
+            toggleModal('modal-result', false);
+
+            if (state.mode === 'classic') {
+                setupWordRound();
+                return;
+            }
+
+            // Yarışma Modu Akışı
+            if (document.getElementById('result-emoji').innerText === '😢') {
+                // Elendiyse yarışmayı baştan başlat
+                startCompetition();
+                return;
+            }
+
+            if (state.compWordsSolvedInStage >= 2) {
+                // Lingo Türkiye formatı: Tur sonu anımsatıcı cümle + hızlı açılan harfler!
+                startBonusRound();
+            } else {
+                setupWordRound();
+            }
+        }
+
+        // ==========================================
+        // 8. YARIŞMA MODU: HIZLI KELİME (BONUS) TURU
+        // ==========================================
+        function startBonusRound() {
+            switchScreen('screen-bonus');
+            const bonusPool = DICTIONARY[state.lang].bonus;
+            const item = bonusPool[Math.floor(Math.random() * bonusPool.length)];
+
+            state.bonusTarget = item.word;
+            state.bonusRevealed = Array(item.word.length).fill(false);
+            // Boşluk varsa otomatik açık olsun
+            for (let i = 0; i < item.word.length; i++) {
+                if (item.word[i] === ' ') state.bonusRevealed[i] = true;
+            }
+            // İlk harfi aç
+            state.bonusRevealed[0] = true;
+
+            document.getElementById('bonus-stage-title').innerText = state.lang === 'tr'
+                ? `${state.compStage} Harfliler Sonu Bonusu`
+                : `End of ${state.compStage}-Letter Round Bonus`;
+            document.getElementById('bonus-clue').innerText = `"${item.clue}"`;
+            const inputEl = document.getElementById('bonus-input');
+            inputEl.value = '';
+            inputEl.focus();
+
+            renderBonusTiles();
+
+            // Süre uzun tutulur (Lingo yayınındaki gibi yazma payı için)
+            let bonusTime = state.difficulty === 'easy' ? 60 : (state.difficulty === 'hard' ? 35 : 45);
+            const timerEl = document.getElementById('bonus-timer');
+            timerEl.innerText = bonusTime;
+
+            // Harfleri sırayla hızlıca açan zamanlayıcı
+            let revealCounter = 0;
+            state.bonusInterval = setInterval(() => {
+                bonusTime--;
+                revealCounter++;
+                timerEl.innerText = bonusTime;
+
+                // Her 3 saniyede bir rastgele kapalı bir harf açılır
+                if (revealCounter % 3 === 0) {
+                    const hiddenIndices = state.bonusRevealed
+                        .map((val, idx) => (!val ? idx : -1))
+                        .filter(idx => idx !== -1);
+                    if (hiddenIndices.length > 1) {
+                        const randIdx = hiddenIndices[Math.floor(Math.random() * hiddenIndices.length)];
+                        state.bonusRevealed[randIdx] = true;
+                        renderBonusTiles();
+                    }
+                }
+
+                if (bonusTime <= 0) {
+                    clearInterval(state.bonusInterval);
+                    finishBonusRound(false);
+                }
+            }, 1000);
+        }
+
+        function renderBonusTiles() {
+            const container = document.getElementById('bonus-tiles');
+            container.innerHTML = '';
+
+            for (let i = 0; i < state.bonusTarget.length; i++) {
+                const ch = state.bonusTarget[i];
+                const box = document.createElement('div');
+                if (ch === ' ') {
+                    box.className = 'w-4 h-10';
+                } else {
+                    box.className = `w-9 h-11 rounded-lg border-2 flex items-center justify-center font-black text-lg ${state.bonusRevealed[i] ? 'tile-correct tile-pop' : 'card-bg'}`;
+                    box.innerText = state.bonusRevealed[i] ? ch : '';
+                }
+                container.appendChild(box);
+            }
+        }
+
+        function submitBonusGuess() {
+            const inputVal = document.getElementById('bonus-input').value.trim().toLocaleUpperCase(state.lang === 'tr' ? 'tr-TR' : 'en-US');
+            if (!inputVal) return;
+
+            if (inputVal === state.bonusTarget) {
+                clearInterval(state.bonusInterval);
+                finishBonusRound(true);
+            } else {
+                showToast(state.lang === 'tr' ? 'Yanlış tahmin, tekrar dene!' : 'Wrong guess, try again!');
+                document.getElementById('bonus-input').value = '';
+            }
+        }
+
+        document.getElementById('bonus-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') submitBonusGuess();
+        });
+
+        function finishBonusRound(won) {
+            const t = UI_TEXT[state.lang];
+            if (won) {
+                state.score += 150;
+                document.getElementById('game-score').innerText = state.score;
+                showToast(state.lang === 'tr' ? '🎉 Süper! +150 Bonus Puan!' : '🎉 Awesome! +150 Bonus Points!');
+            } else {
+                showToast(state.lang === 'tr' ? `Süre bitti! Cevap: ${state.bonusTarget}` : `Time up! Answer: ${state.bonusTarget}`);
+            }
+
+            // Bir sonraki harf turuna geç (4 -> 5 -> 6 -> 7 -> Şampiyon!)
+            setTimeout(() => {
+                if (state.compStage < 7) {
+                    state.compStage++;
+                    state.wordLength = state.compStage;
+                    state.compWordsSolvedInStage = 0;
+                    setupWordRound();
+                } else {
+                    // 7 harfliler de bittiyse yarışma şampiyonu!
+                    document.getElementById('result-emoji').innerText = '🏆';
+                    document.getElementById('result-title').innerText = t.compWin;
+                    document.getElementById('result-desc').innerText = `${t.scoreLabel}: ${state.score}`;
+                    document.getElementById('result-word').innerText = 'BİNGO';
+                    document.getElementById('result-next-btn').innerText = state.lang === 'tr' ? 'Yeni Yarışma' : 'New Competition';
+                    state.compStage = 4;
+                    state.compWordsSolvedInStage = 0;
+                    toggleModal('modal-result', true);
+                }
+            }, 1500);
+        }
+
+        // ==========================================
+        // 9. BAŞLANGIÇ AYARLARINI YÜKLE VE ÇEVRİMDIŞI PWA KAYDI
+        // ==========================================
+        window.onload = () => {
+            const savedTheme = localStorage.getItem('bingo_theme') || 'theme-navy';
+            const savedLang = localStorage.getItem('bingo_lang') || 'tr';
+            const savedDiff = localStorage.getItem('bingo_diff') || 'normal';
+
+            setTheme(savedTheme);
+            setLanguage(savedLang);
+            setDifficulty(savedDiff);
+
+            // Tek dosya üzerinden Service Worker ile çevrimdışı (offline) önbellekleme
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    const CACHE_NAME = 'bingo-offline-v1';
+                    self.addEventListener('install', e => {
+                        e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
+                    });
+                    self.addEventListener('fetch', e => {
+                        e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
+                    });
+                `;
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+            }
+        };
+    </script>
+</body>
