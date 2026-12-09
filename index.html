@@ -321,35 +321,100 @@
         // ==========================================
         // 1. KAPSAMLI KELİME HAVUZU VE SÖZLÜK (TR & EN)
         // ==========================================
-        const DICTIONARY = {
-            tr: {
-                4: ["AĞAÇ", "KEDİ", "MASA", "KAPI", "ELMA", "OKUL", "DENİZ", "MAVİ", "SARI", "KALE", "GEMİ", "UÇAK", "TREN", "KÖPRÜ", "YILDIZ", "AYNA", "SAAT", "KUPA", "BİNA", "KÖPEK", "KUŞU", "FARE", "ARSLAN", "BALIK", "ÇİÇEK", "BÖCEK", "BULUT", "YAĞMUR", "RÜZGAR", "GÜNEŞ", "KİTAP", "KALEM", "DEFTER", "ÇANTA", "SILGİ", "TAHTA", "KURS", "DERS", "SINAV", "SORU", "CEVAP", "BİLGİ", "ZEKA", "AKIL", "FİKİR", "PLAN", "PROJE", "OYUN", "SPOR", "KOŞU", "YÜZME", "TENİS", "GOLF", "BOKS", "GÜREŞ", "JUDO", "KANO", "YELKEN", "KAMP", "ÇADIR", "ATEŞ", "ODUN", "KÖMÜR", "KÜLÜ", "DUMAN", "ALEV", "ISIK", "LAMBA", "MUMU", "FENER", "PİL", "KABLO", "PRİZ", "FİŞİ", "EKRAN", "TUŞU", "FARE", "KASA", "DİSK", "AĞI", "SİTE", "LİNK", "KODU", "VERİ", "DOSYA", "KLASÖR", "YAZI", "RESİM", "VİDEO", "SESİ", "MÜZİK", "ŞARKI", "NOTA", "GİTAR", "PİYANO", "KEMAN", "FLÜT", "DAVUL", "ZİL", "SAZ", "UD", "NEY", "KANUN", "TULUM", "HORON", "HALAY", "ZEYBEK", "DANS", "BALE", "TİYATRO", "SİNEMA", "FİLM", "DİZİ", "SAHNE", "PERDE", "ROLÜ", "OYUNCU", "YÖNETMEN", "SENARYO", "KAMERA", "IŞIK", "SES", "KURGU", "EFEKT", "AFİŞ", "BİLET", "KOLTUK", "SALON", "FUAYE", "KAFE", "ÇAY", "KAHVE", "SÜT", "SUYU", "AYRAN", "KOLA", "SODA", "MEYVE", "SEBZE", "ET", "TAVUK", "BALIK", "EKMEK", "PEYNİR", "ZEYTİN", "YUMURTA", "BAL", "REÇEL", "TEREYAĞ", "KAYMAK", "YOĞURT", "ÇORBA", "PİLAV", "MAKARNA", "BÖREK", "POĞAÇA", "SİMİT", "KEBAP", "DÖNER", "KÖFTE", "LAHMACUN", "PİDE", "MANTI", "DOLMA", "SARMA", "TATLI", "BAKLAVA", "KÜNEFE", "SÜTLAÇ", "KAZANDİBİ", "HELVA", "LOKUM", "ŞEKER", "ÇİKOLATA", "PASTA", "KEK", "KURABİYE", "DONDURMA"].filter(w => w.length === 4),
-                5: ["HAVUÇ", "HASAN", "KALEM", "KİTAP", "ÇİÇEK", "GÜNEŞ", "BULUT", "DENİZ", "ORMAN", "NEHİR", "KÖPRÜ", "ŞEHİR", "SOKAK", "CADDE", "BAHÇE", "TARLA", "ÇİFTÇİ", "DOKTOR", "AVUKAT", "MİMAR", "YAZAR", "ŞAİR", "RESSAM", "MÜZİK", "ŞARKI", "TÜRKÜ", "ROMAN", "HİKAYE", "MASAL", "DERGİ", "GAZETE", "HABER", "RADYO", "EKRAN", "TELEFON", "BİLGİ", "SİSTEM", "YAZILIM", "DONANIM", "İNTERNET", "KLAVYE", "EKRAN", "MONİTÖR", "YAZICI", "TARAYICI", "KAMERA", "MİKROFON", "HOPARLÖR", "KULAKLIK", "BATARYA", "ŞARJ", "KABLO", "MODEM", "SUNUCU", "BULUT", "VERİ", "ŞİFRE", "HESAP", "PROFİL", "MESAJ", "SOHBET", "GRUP", "KANAL", "VİDEO", "FOTOĞRAF", "ALBÜM", "ARŞİV", "BELGE", "RAPOR", "TABLO", "GRAFİK", "SUNUM", "TOPLANTI", "PROJE", "GÖREV", "HEDEF", "BAŞARI", "ÖDÜL", "KUPA", "MADALYA", "ŞAMPİYON", "TAKIM", "OYUNCU", "HAKEM", "SEYİRCİ", "STADYUM", "SAHA", "KALE", "TOP", "GOL", "PAS", "ŞUT", "FAUL", "PENALTI", "KORNER", "OFSAYT", "ANTRENÖR", "LİDER", "KAPTAN", "YEDEK", "TRANSFER", "SÖZLEŞME", "LİG", "TURNUVA", "FİNAL", "YARI", "ÇEYREK", "ELEME", "GRUP", "PUAN", "AVERAJ", "SIRALAMA", "KÜME", "DÜŞME", "ÇIKMA", "YÜKSELME", "TARAFTAR", "TEZAHÜRAT", "BAYRAK", "FORMA", "ATKI", "BERE", "ELDİVEN", "AYAKKABI", "ÇORAP", "PANTOLON", "GÖMLEK", "CEKET", "KABAN", "MONT", "KAZAK", "HIRKA", "TIŞÖRT", "ŞORT", "ETEK", "ELBİSE", "TAKIM", "KRAVAT", "PAPYON", "KEMER", "CÜZDAN", "ÇANTA", "VALİZ", "BAVUL", "GÖZLÜK", "SAAT", "YÜZÜK", "KÜPE", "KOLYE", "BİLEZİK", "BROŞ", "TOKA", "ŞAPKA", "KASKET", "ŞEMSİYE", "BASTON", "ANAHTAR", "KİLİT", "KAPI", "PENCERE", "PERDE", "HALI", "KİLİM", "KOLTUK", "KANEPE", "YATAK", "YORGAN", "YASTIK", "ÇARŞAF", "BATTANİYE", "DOLAP", "ÇEKMECE", "RAF", "MASA", "SANDALYE", "TABURE", "SEHPA", "AYNA", "TABLO", "VAZO", "SAKS", "LAMBA", "AVİZE", "ABAJUR", "SAAT", "TAKVİM", "TERMOMETRE"].filter(w => w.length === 5),
-                6: ["BARDAK", "TABAK", "ÇATAL", "BIÇAK", "KAŞIK", "TENCERE", "TAVA", "ÇAYDANLIK", "KAHVE", "ŞEKER", "TUZLUK", "BİBERLİK", "PEÇETE", "ÖRTÜ", "TEPSİ", "SÜRAHİ", "KAVANOZ", "ŞİŞE", "KUTU", "POŞET", "SEPET", "KOVA", "SÜPÜRGE", "FARAŞ", "PASPAS", "DETERJAN", "SABUN", "ŞAMPUAN", "HAVLU", "BORNOZ", "LİF", "TARAK", "FIRÇA", "MACUN", "JİLET", "KÖPÜK", "PARFÜM", "KOLONYA", "KREM", "LOSYON", "MAKYAJ", "RUJ", "OJE", "ASETON", "PAMUK", "YARA", "BANDI", "İLAÇ", "ŞURUP", "HAP", "İĞNE", "SARG", "DERECE", "TANSİYON", "DOKTOR", "HEMŞİRE", "HASTA", "HASTANE", "KLİNİK", "ECZANE", "AMBULANS", "SEDYE", "TEKERLEKLİ", "SANDALYE", "KOLTUK", "DEĞNEK", "ALÇI", "AMELİYAT", "NARKOZ", "TESHİS", "TEDAVİ", "REÇETE", "TAHLİL", "RÖNTGEN", "ULTRASON", "EMAR", "TOMOGRAFİ", "AŞI", "VİRÜS", "BAKTERİ", "MİKROP", "SALGIN", "MASKE", "MESAFE", "TEMİZLİK", "HİJYEN", "SAĞLIK", "SPOR", "DİYET", "BESLENME", "VİTAMİN", "MİNERAL", "PROTEİN", "KARBONHİDRAT", "YAĞ", "KALORİ", "KİLO", "BOY", "YAŞ", "CİNSİYET", "KAN", "GRUBU", "NABIZ", "SOLUNUM", "KALP", "AKCİĞER", "KARACİĞER", "BÖBREK", "MİDE", "BAĞIRSAK", "BEYİN", "SİNİR", "KAS", "KEMİK", "EKLEM", "DAMAR", "DERİ", "GÖZ", "KULAK", "BURUN", "AĞIZ", "DİL", "DİŞ", "DUDAK", "YANAK", "ALIN", "KAŞ", "KİRPİK", "SAÇ", "SAKAL", "BIYIK", "BOYUN", "OMUZ", "KOL", "DİRSEK", "BİLEK", "EL", "PARMAK", "TIRNAK", "GÖĞÜS", "SIRT", "BEL", "KARIN", "KALÇA", "BACAK", "DİZ", "AYAK", "TOPUK"].filter(w => w.length === 6),
-                7: ["BİLGİSAYAR", "TELEVİZYON", "BUZDOLABI", "ÇAMAŞIR", "BULAŞIK", "MAKİNESİ", "ELEKTRİK", "SÜPÜRGESİ", "ÜTÜ", "FIRIN", "OCAK", "DAVLUMBAZ", "MİKRODALGA", "TOST", "KAHVE", "ÇAY", "SU", "ISITICI", "KLİMA", "VANTİLATÖR", "SOBA", "KALORİFER", "DOĞALGAZ", "KOMBİ", "ŞOFBEN", "TERMOSİFON", "MUSLUK", "BATARYA", "LAVABO", "KÜVET", "DUŞAKABİN", "TUVALET", "CLOZET", "AYNA", "DOLAP", "HİLTON", "SERAMİK", "FAYANS", "PARKE", "LAMİNANT", "HALIFLEKS", "MERMER", "GRANİT", "BETON", "TUĞLA", "KİREMİT", "ÇATI", "BACA", "OLUK", "PENCERE", "PANJUR", "STOR", "JALUZİ", "TÜL", "FON", "KORNİŞ", "KAPI", "KOLU", "KİLİT", "ANAHTAR", "MENTEŞE", "EŞİK", "BALKON", "TERAS", "VERANDA", "BAHÇE", "ÇİT", "DUVAR", "GARAJ", "OTOPARK", "ASANSÖR", "MERDİVEN", "BASAMAK", "KORKULUK", "TRABZAN", "KORİDOR", "ANTR", "HOL", "SALON", "OTURMA", "ODASI", "YATAK", "ÇOCUK", "MİSAFİR", "ÇALIŞMA", "MUTFAK", "BANYO", "KİLER", "BODRUM", "ÇATI", "KATI", "DAİRE", "APARTMAN", "SİTE", "BİNA", "PLAZA", "GÖKDELEN", "VİLLA", "KÖŞK", "YALI", "KONAK", "SARAY", "KALE", "SUR", "BURÇ", "KULE", "KÖPRÜ", "TÜNEL", "VİYADÜK", "OTOYOL", "CADDE", "SOKAK", "BULVAR", "MEYDAN", "PARK", "ORMAN", "KORU", "MESİRE", "PİKNİK", "ALANI", "ÇOCUK", "PARKI", "SPOR", "SALONU", "STADYUM", "HİPODROM", "PİST", "HAVUZ", "PLAJ", "SAHİL", "KUMSAL", "İSKELE", "LİMAN", "MARİNA", "TERSANE", "DENİZ", "FENERİ", "ADA", "YARIMADA", "KÖRFEZ", "BURUN", "BOĞAZ", "KANAL", "GÖL", "BARAJ", "GÖLET", "AKARSU", "NEHİR", "IRMAK", "ÇAY", "DERE", "ŞELALE", "ÇAĞLAYAN", "KAYNAK", "PINAR", "ÇEŞME", "KUYU", "SARNIÇ", "SU", "KEMERİ", "DAĞ", "TEPE", "YAMAÇ", "ZİRVE", "DORUK", "VADİ", "KANYON", "OV", "PLATO", "YAYLA", "BOZKIR", "ÇÖL", "VAHA", "BUZUL", "YANARDAĞ", "KRATER", "MAĞARA", "OBRUK", "TRAVERTEN", "PERİ", "BACASI"].filter(w => w.length === 7),
-                bonus: [
-                    { clue: "Sabah kahvaltılarının vazgeçilmezi, susamlı ve yuvarlak hamur işi", word: "SİMİT" },
-                    { clue: "Gökyüzünde yağmur sonrası beliren yedi renkli doğa olayı", word: "GÖKKUŞAĞI" },
-                    { clue: "Kitapların ödünç alındığı ve sessizce okunduğu kültür mekanı", word: "KÜTÜPHANE" },
-                    { clue: "Denizlerde yön bulmaya yarayan, mıknatıslı iğnesi olan alet", word: "PUSULA" },
-                    { clue: "Türkiye'nin en yüksek dağı ve efsanelere konu olan zirvesi", word: "AĞRI DAĞI" },
-                    { clue: "Kış uykusuna yatan, balı çok seven iri orman hayvanı", word: "BOZAYI" }
-                ]
-            },
-            en: {
-                4: ["BOOK", "TREE", "STAR", "MOON", "GAME", "PLAY", "TIME", "WORD", "FIRE", "WIND", "RAIN", "SNOW", "COLD", "WARM", "BLUE", "GOLD", "SILVER", "IRON", "WOOD", "ROCK", "SAND", "WAVE", "SHIP", "BOAT", "FISH", "BIRD", "WOLF", "BEAR", "LION", "DEER", "FROG", "DUCK", "SWAN", "HAWK", "DOVE", "CROW", "OWLS", "BEES", "ANTS", "MOTH", "WASP", "CRAB", "SEAL", "WHALE", "SHARK", "TUNA", "PIKE", "BASS", "CARP", "EELS", "CLAM", "KELP", "REEF", "TIDE", "FOAM", "MIST", "FOGS", "HAIL", "GALE", "GUST", "BREEZE", "CALM", "HEAT", "GLOW", "BEAM", "RAYS", "DUSK", "DAWN", "NOON", "DARK", "LITE", "LAMP", "BULB", "WIRE", "PLUG", "FUSE", "VOLT", "WATT", "OHMS", "ATOM", "IONS", "CELL", "GENE", "BONE", "SKIN", "HAIR", "EYES", "EARS", "NOSE", "LIPS", "CHIN", "NECK", "ARMS", "HAND", "PALM", "FIST", "NAIL", "LEGS", "KNEE", "FOOT", "TOES", "HEEL", "SOLE", "BACK", "RIBS", "LUNG", "VEIN", "MIND", "SOUL", "HOPE", "LOVE", "FEAR", "RAGE", "JOY", "GLEE", "CARE", "KIND", "NICE", "GOOD", "BEST", "FINE", "COOL", "NEAT", "FAST", "SLOW", "HIGH", "DEEP", "WIDE", "LONG", "TALL", "TINY", "HUGE", "VAST", "FULL", "PURE", "TRUE", "REAL", "FREE", "SAFE", "SURE", "EASY", "HARD", "FIRM", "SOFT", "LOUD", "MUTE", "WILD", "TAME", "RARE", "RICH", "POOR", "WISE", "BOLD", "BRAVE", "CALM"].filter(w => w.length === 4),
-                5: ["APPLE", "GRAPE", "LEMON", "MANGO", "PEACH", "BERRY", "MELON", "OLIVE", "ONION", "BREAD", "TOAST", "PIZZA", "PASTA", "SALAD", "SOUP", "STEAK", "BACON", "CHICKEN", "WATER", "JUICE", "COFFEE", "SUGAR", "HONEY", "CREAM", "CHEESE", "BUTTER", "YOGURT", "FLOUR", "WHEAT", "GRAIN", "RICE", "BEANS", "CORN", "PEAS", "NUTS", "SEEDS", "HERBS", "SPICE", "SALT", "PEPPER", "CHILI", "GARLIC", "GINGER", "MINT", "BASIL", "THYME", "SAGE", "CLOVE", "COCOA", "CANDY", "SWEET", "CAKE", "PIE", "TART", "COOKIE", "DONUT", "JELLY", "SYRUP", "SAUCE", "GRAVY", "BROTH", "STOCK", "ROAST", "GRILL", "FRY", "BAKE", "BOIL", "STEAM", "SLICE", "DICE", "CHOP", "MINCE", "GRATE", "PEEL", "CORE", "MASH", "WHISK", "STIR", "POUR", "SERVE", "TASTE", "SMELL", "SIGHT", "SOUND", "TOUCH", "HEART", "BRAIN", "POWER", "LIGHT", "SPACE", "EARTH", "WORLD", "OCEAN", "RIVER", "MOUNT", "CLOUD", "STORM", "FLAME", "SPARK", "SMOKE", "STONE", "METAL", "GLASS", "PAPER", "CLOTH", "LEATHER", "PLASTIC", "RUBBER", "PAINT", "BRUSH", "COLOR", "SHAPE", "LINES", "POINT", "ANGLE", "CURVE", "ROUND", "SQUARE", "BLOCK", "BRICK", "HOUSE", "TOWER", "BRIDGE", "TRAIN", "PLANE", "TRUCK", "WHEEL", "MOTOR", "ENGINE", "SPEED", "TRACK", "ROUTE", "MAP", "GUIDE", "NORTH", "SOUTH", "EAST", "WEST", "CLOCK", "WATCH", "TIMER", "ALARM", "NIGHT", "TODAY", "MONTH", "YEARS", "YOUNG", "ELDER", "CHILD", "HUMAN", "WOMAN", "PARTY", "MUSIC", "DANCE", "PIANO", "GUITAR", "DRUMS", "FLUTE", "VOICE", "STAGE", "MOVIE", "ACTOR", "SCENE", "STORY", "NOVEL", "POEMS", "WORDS", "WRITE", "READS", "LEARN", "STUDY", "CLASS", "GRADE", "TESTS", "SCORE", "PRIZE", "MEDAL", "CROWN", "QUEEN", "ROYAL", "GUARD", "SWORD", "SHIELD", "ARMOR", "MAGIC", "SPELL", "GHOST", "WITCH", "DRAGON", "ANGEL", "DEMON", "DREAM", "SLEEP", "AWAKE", "SMILE", "LAUGH", "HAPPY", "PROUD", "PEACE", "TRUST", "TRUTH", "FAITH", "GRACE"].filter(w => w.length === 5),
-                6: ["PLANET", "GALAXY", "ROCKET", "METEOR", "SATURN", "URANUS", "SYSTEM", "ORBIT", "COSMOS", "ENERGY", "MATTER", "PROTON", "NEUTRON", "CARBON", "OXYGEN", "HELIUM", "SILVER", "COPPER", "BRONZE", "NICKEL", "COBALT", "QUARTZ", "MARBLE", "GRANITE", "GRAVEL", "PEBBLE", "CANYON", "VALLEY", "DESERT", "FOREST", "JUNGLE", "ISLAND", "SHORE", "HARBOR", "ANCHOR", "VOYAGE", "SAILOR", "CAPTAIN", "PIRATE", "TREASURE", "CASTLE", "PALACE", "TEMPLE", "CHURCH", "MUSEUM", "MARKET", "STREET", "AVENUE", "SQUARE", "GARDEN", "MEADOW", "FLOWER", "BLOSSOM", "BRANCH", "LEAVES", "ROOTS", "TRUNK", "TIMBER", "BAMBOO", "CACTUS", "ORCHID", "VIOLET", "LILY", "TULIP", "DAISY", "POPPY", "CLOVER", "FERN", "MOSS", "ALGAE", "FUNGUS", "RABBIT", "TURTLE", "MONKEY", "DONKEY", "CAMEL", "ZEBRA", "GIRAFFE", "TIGER", "PANTHER", "JAGUAR", "CHEETAH", "COUGAR", "BOBCAT", "HYENA", "JACKAL", "COYOTE", "BADGER", "WEASEL", "FERRET", "OTTER", "BEAVER", "GOPHER", "MARMOT", "SQUIRREL", "CHIPMUNK", "HAMSTER", "GERBIL", "GUINEA", "PIGEON", "PARROT", "CANARY", "FALCON", "EAGLE", "VULTURE", "CONDOR", "PELICAN", "STORK", "HERON", "CRANE", "FLAMINGO", "PENGUIN", "OSTRICH", "EMU", "KIWI", "LIZARD", "IGUANA", "GECKO", "PYTHON", "COBRA", "VIPER", "MAMBA", "BOA", "TOAD", "NEWT", "SALMON", "TROUT", "PERCH", "COD", "HADDOCK", "HALIBUT", "SOLE", "FLOUNDER", "MACKEREL", "SARDINE", "ANCHOVY", "HERRING", "MULLET", "SNAPPER", "GROUPER", "MARLIN", "SWORDFISH", "STINGRAY", "OCTOPUS", "SQUID", "LOBSTER", "SHRIMP", "PRAWN", "OYSTER", "MUSSEL", "SCALLOP", "URCHIN", "STARFISH", "CORAL", "SPONGE", "JELLYFISH"].filter(w => w.length === 6),
-                7: ["DIAMOND", "EMERALD", "SAPPHIRE", "CRYSTAL", "MINERAL", "VOLCANO", "GLACIER", "ICEBERG", "TSUNAMI", "TORNADO", "HURRICANE", "CYCLONE", "MONSOON", "DROUGHT", "CLIMATE", "WEATHER", "SUNRISE", "SUNSET", "ECLIPSE", "HORIZON", "EQUATOR", "COMPASS", "CAPTAIN", "SOLDIER", "WARRIOR", "KNIGHT", "ARCHER", "HUNTER", "FARMER", "BAKER", "BUTCHER", "TAILOR", "COBBLER", "CARPENTER", "PLUMBER", "PAINTER", "SCULPTOR", "ARTIST", "AUTHOR", "POET", "SINGER", "DANCER", "ACTOR", "DIRECTOR", "PRODUCER", "ENGINEER", "SCIENTIST", "CHEMIST", "BIOLOGIST", "PHYSICIST", "DOCTOR", "SURGEON", "DENTIST", "NURSE", "PHARMACIST", "LAWYER", "JUDGE", "POLICE", "OFFICER", "DETECTIVE", "SHERIFF", "MARSHAL", "SENATOR", "MINISTER", "PRESIDENT", "EMPEROR", "MONARCH", "KINGDOM", "EMPIRE", "COUNTRY", "NATION", "CAPITAL", "VILLAGE", "SUBURB", "DISTRICT", "PROVINCE", "TERRITORY", "BORDER", "CUSTOMS", "PASSPORT", "TICKET", "LUGGAGE", "BAGGAGE", "SUITCASE", "BACKPACK", "WALLET", "POCKET", "JACKET", "SWEATER", "TROUSERS", "UNIFORM", "COSTUME", "HELMET", "GLASSES", "EARRING", "NECKLACE", "BRACELET", "PENDANT", "PERFUME", "SHAMPOO", "TOWEL", "BLANKET", "PILLOW", "MATTRESS", "CURTAIN", "CARPET", "CUSHION", "CABINET", "WARDROBE", "DRESSER", "BOOKCASE", "COUNTER", "KITCHEN", "BEDROOM", "BATHROOM", "HALLWAY", "BALCONY", "TERRACE", "CHIMNEY", "CEILING", "WINDOW", "DOORWAY", "STAIRWAY", "ELEVATOR", "ESCALATOR", "SIDEWALK", "HIGHWAY", "FREEWAY", "TUNNEL", "VIADUCT", "AIRPORT", "STATION", "TERMINAL", "HARBOR", "DOCKYARD", "FACTORY", "WAREHOUSE", "WORKSHOP", "STUDIO", "GALLERY", "THEATER", "CINEMA", "STADIUM", "ARENA", "GYMNASIUM", "LIBRARY", "ACADEMY", "COLLEGE", "UNIVERSITY", "INSTITUTE", "HOSPITAL", "PHARMACY", "BAKERY", "GROCERY", "BUTCHERY", "FLORIST", "JEWELER"].filter(w => w.length === 7),
-                bonus: [
-                    { clue: "A tall machine with blades that turns wind into electricity", word: "WINDMILL" },
-                    { clue: "The natural satellite that orbits around planet Earth", word: "MOONLIGHT" },
-                    { clue: "A large building where books are kept for people to read", word: "LIBRARY" },
-                    { clue: "Frozen water crystals that fall from clouds in winter", word: "SNOWFLAKE" },
-                    { clue: "A colorful arc in the sky caused by sunlight hitting rain", word: "RAINBOW" }
-                ]
-            }
+        // Çevrimdışı (internetsiz) durumda da çalışacak binlerce kelimelik geniş yerel sözlük + online TDK / Dictionary API desteği!
+        const LOCAL_WORDS_STR = {
+            tr: `AĞAÇ KEDİ MASA KAPI ELMA OKUL MAVİ SARI KALE GEMİ UÇAK TREN AYNA SAAT KUPA BİNA FARE AYAK PİRE KÖTÜ İYİ GÜZEL ÇİRKİN UZUN KISA GENİŞ YENİ ESKİ SICAK SOĞUK AÇIK KAPALI DOLU BOŞ DOĞRU YANLIŞ KOLAY ZOR HIZLI YAVAŞ AĞIR HAFİF TATLI ACI EKŞİ TUZLU KURU ISLAK TEMİZ KİRLİ SERT YUMUŞAK PARLAK MAT KOYU AÇIK RENK BEYAZ SİYAH YEŞİL MOR PEMBE GRİ KAHVE ALTIN GÜMÜŞ BAKIR DEMİR ÇELİK TAŞ TOPRAK KUM ÇAMUR SU ATEŞ HAVA IŞIK GÖLGE SES SÖZ YAZI KİTAP DEFTER KALEM SİLGİ ÇANTA CETVEL BOYA FIRÇA RESİM MÜZİK ŞARKI NOTA GİTAR KEMAN FLÜT DAVUL ZİL SAZ NEY DANS OYUN SPOR KOŞU TENİS GOLF BOKS JUDO KANO KAMP ÇADIR ODUN KÖMÜR ALEV LAMBA FENER KABLO PRİZ FİŞ EKRAN TUŞ KASA DİSK AĞ SİTE LİNK KOD VERİ DOSYA VİDEO FİLM DİZİ SAHNE PERDE ROL AFİŞ BİLET SALON KAFE ÇAY SÜT KOLA SODA ET BALIK PEYNİR BAL REÇEL ÇORBA PİLAV BÖREK SİMİT KEBAP DÖNER KÖFTE PİDE MANTI DOLMA SARMA TATLI HELVA LOKUM ŞEKER PASTA KEK DONDURMA
+                 ANNE BABA DEDE NİNE ABİ ABLA KARDEŞ HALA TEYZE AMCA DAYI YEĞEN TORUN EŞ DOST KOMŞU MİSAFİR ÇOCUK BEBEK GENÇ YAŞLI KADIN ERKEK İNSAN HALK MİLLET DEVLET VATAN BAYRAK ORDU ASKER POLİS HAKİM SAVCI AVUKAT DOKTOR HEMŞİRE ECZACI ÖĞRETMEN ÖĞRENCİ MÜDÜR MEMUR İŞÇİ ÇİFTÇİ ESNAF TÜCCAR ŞOFÖR KAPTAN PİLOT YAZAR ŞAİR RESSAM OYUNCU ŞARKICI SPORCU HAKEM TARAFTAR
+                 BAŞ SAÇ YÜZ ALIN KAŞ GÖZ KİRPİK BURUN KULAK YANAK DUDAK AĞIZ DİŞ DİL ÇENE BOYUN BOĞAZ OMUZ KOL DİRSEK BİLEK EL AVUÇ PARMAK TIRNAK GÖĞÜS SIRT BEL KARIN KALÇA BACAK DİZ TOPUK TABAN DERİ KEMİK KAS DAMAR KAN KALP BEYİN MİDE CİĞER BÖBREK
+                 EV ODA SALON MUTFAK BANYO BALKON BAHÇE ÇATI DUVAR TAVAN TABAN KAPI PENCERE CAM PERDE HALI KİLİM KOLTUK KANEPE YATAK YORGAN YASTIK DOLAP RAF MASA SANDALYE AYNA TABLO VAZO SAAT LAMBA OCAK FIRIN ÜTÜ SÜPÜRGE KOVA FIRÇA SABUN HAVLU TARAK MAKAS İĞNE İPLİK DÜĞME FERMUAR CEP YAKA KOL ETEK GÖMLEK CEKET KABAN MONT KAZAK HIRKA ŞORT ELBİSE PANTOLON ÇORAP AYAKKABI TERLİK ÇİZME ŞAPKA BERE ELDİVEN ATKI KEMER CÜZDAN GÖZLÜK YÜZÜK KÜPE KOLYE BİLEZİK
+                 GÜN HAFTA AY YIL MEVSİM BAHAR YAZ GÜZ KIŞ SABAH ÖĞLE İKİNDİ AKŞAM GECE YARIN DÜN BUGÜN ŞİMDİ SONRA ÖNCE ERKEN GEÇ VAKİT ZAMAN SÜRE AN SANİYE DAKİKA
+                 DOĞU BATI KUZEY GÜNEY SAĞ SOL ÖN ARKA ÜST ALT İÇ DIŞ ORTA KENAR KÖŞE UÇ DİP YAN KARŞI ÇEVRE ALAN BÖLGE YER YÖN YOL SOKAK CADDE BULVAR MEYDAN PARK KÖPRÜ TÜNEL LİMAN İSKELE HAVAALANI İSTASYON DURAK
+                 DAĞ TEPE OVA YAYLA VADİ ORMAN KORU ÇÖL ADA YARIMADA KÖRFEZ BURUN BOĞAZ DENİZ OKYANUS GÖL NEHİR IRMAK ÇAY DERE ŞELALE KAYNAK PINAR BULUT YAĞMUR KAR DOLU SİS RÜZGAR FIRTINA ŞİMŞEK YILDIRIM GÖKKUŞAĞI GÜNEŞ AY YILDIZ GEZEGEN DÜNYA EVREN UZAY
+                 ASLAN KAPLAN AYI KURT TİLKİ ÇAKAL DOMUZ GEYİK CEYLAN TAVŞAN SİNCAP KİRPİ KÖSTEBEK YARASA MAYMUN FİL ZÜRAFA ZEBRA DEVE AT EŞEK KATIR İNEK ÖKÜZ BOĞA KOYUN KUZU KEÇİ OĞLAK KÖPEK KEDİ HOROZ TAVUK CİVCİV ÖRDEK KAZ HİNDİ GÜVERCİN SERÇE KARTAL ŞAHİN DOĞAN BAYKUŞ LEYLEK MARTI PELİKAN PENGUEN DEVEKUŞU YILAN KERTENKELE KAPLUMBAĞA TİMSAH KURBAĞA BALİNA YUNUS KÖPEKBALIĞI HAMSİ İSTAVRİT PALAMUT LÜFER ÇİPURA LEVREK ALABALIK SAZAN YAYIN AHTAPOT KALAMAR MİDYE İSTİRİDYE YENGEÇ ISTAKOZ KARİDES ARI SİNEK BÖCEK KELEBEK KARINCA ÖRÜMCEK AKREP SOLUCAN SALYANGOZ
+                 HAVUÇ HASAN ÇİÇEK GÜNEŞ BULUT DENİZ ORMAN NEHİR KÖPRÜ ŞEHİR SOKAK CADDE BAHÇE TARLA ÇİFTÇİ DOKTOR AVUKAT MİMAR YAZAR RESSAM MÜZİK ŞARKI TÜRKÜ ROMAN MASAL DERGİ HABER RADYO EKRAN BİLGİ SİSTEM VERİ ŞİFRE HESAP MESAJ GRUP KANAL VİDEO ALBÜM ARŞİV BELGE RAPOR TABLO SUNUM PROJE GÖREV HEDEF ÖDÜL KUPA TAKIM HAKEM SAHA KALE GOL PAS ŞUT FAUL LİDER YEDEK LİG FİNAL ELEME PUAN KÜME BAYRAK FORMA ATKI BERE ÇORAP CEKET KABAN KAZAK HIRKA ŞORT ELBİSE KEMER ÇANTA VALİZ BAVUL SAAT YÜZÜK KÜPE KOLYE BROŞ ŞAPKA BASTON KİLİT PERDE KİLİM YATAK YASTIK DOLAP SEHPA VAZO LAMBA AVİZE
+                 BARDAK TABAK ÇATAL BIÇAK KAŞIK TAVA ŞEKER PEÇETE ÖRTÜ TEPSİ ŞİŞE KUTU POŞET SEPET FARAŞ PASPAS SABUN HAVLU BORNOZ TARAK FIRÇA MACUN JİLET KÖPÜK PARFÜM KREM LOSYON MAKYAJ PAMUK İLAÇ ŞURUP DERECE HASTA KLİNİK ECZANE SEDYE DEĞNEK ALÇI NARKOZ TEŞHİS TEDAVİ REÇETE TAHLİL VİRÜS MİKROP SALGIN MASKE MESAFE HİJYEN SAĞLIK DİYET MİNERAL KALORİ KİLO NABIZ KALP BEYİN SİNİR KEMİK EKLEM DAMAR KULAK BURUN DUDAK YANAK KİRPİK SAKAL BIYIK BOYUN DİRSEK BİLEK PARMAK TIRNAK GÖĞÜS KARIN KALÇA BACAK TOPUK
+                 ÇAMAŞIR BULAŞIK ELEKTRİK FIRIN OCAK KLİMA SOBA KOMBİ ŞOFBEN MUSLUK BATARYA LAVABO KÜVET TUVALET DOLAP SERAMİK FAYANS PARKE MERMER GRANİT BETON TUĞLA KİREMİT BACA PENCERE PANJUR JALUZİ KORNİŞ MENTEŞE BALKON TERAS VERANDA BAHÇE DUVAR GARAJ ASANSÖR BASAMAK KORİDOR SALON YATAK ÇOCUK MİSAFİR ÇALIŞMA MUTFAK BANYO KİLER BODRUM DAİRE SİTE PLAZA VİLLA KONAK SARAY BURÇ KÖPRÜ TÜNEL OTOYOL BULVAR MEYDAN ORMAN PİKNİK STADYUM HAVUZ PLAJ SAHİL KUMSAL İSKELE LİMAN MARİNA TERSANE KÖRFEZ BOĞAZ BARAJ GÖLET AKARSU IRMAK ŞELALE KAYNAK ÇEŞME SARNIÇ YAMAÇ ZİRVE DORUK KANYON PLATO YAYLA BOZKIR BUZUL KRATER MAĞARA OBRUK`,
+            en: `BOOK TREE STAR MOON GAME PLAY TIME WORD FIRE WIND RAIN SNOW COLD WARM BLUE GOLD IRON WOOD ROCK SAND WAVE SHIP BOAT FISH BIRD WOLF BEAR LION DEER FROG DUCK SWAN HAWK DOVE CROW OWLS BEES ANTS MOTH WASP CRAB SEAL TUNA PIKE BASS CARP EELS CLAM KELP REEF TIDE FOAM MIST FOGS HAIL GALE GUST CALM HEAT GLOW BEAM RAYS DUSK DAWN NOON DARK LITE LAMP BULB WIRE PLUG FUSE VOLT WATT OHMS ATOM IONS CELL GENE BONE SKIN HAIR EYES EARS NOSE LIPS CHIN NECK ARMS HAND PALM FIST NAIL LEGS KNEE FOOT TOES HEEL SOLE BACK RIBS LUNG VEIN MIND SOUL HOPE LOVE FEAR RAGE GLEE CARE KIND NICE GOOD BEST FINE COOL NEAT FAST SLOW HIGH DEEP WIDE LONG TALL TINY HUGE VAST FULL PURE TRUE REAL FREE SAFE SURE EASY HARD FIRM SOFT LOUD MUTE WILD TAME RARE RICH POOR WISE BOLD BRAVE
+                 APPLE GRAPE LEMON MANGO PEACH BERRY MELON OLIVE ONION BREAD TOAST PIZZA PASTA SALAD SOUP STEAK BACON WATER JUICE SUGAR HONEY CREAM TASTE SMELL SIGHT SOUND TOUCH HEART BRAIN POWER LIGHT SPACE EARTH WORLD OCEAN RIVER MOUNT CLOUD STORM FLAME SPARK SMOKE STONE METAL GLASS PAPER CLOTH PAINT BRUSH COLOR SHAPE LINES POINT ANGLE CURVE ROUND BLOCK BRICK HOUSE TOWER TRAIN PLANE TRUCK WHEEL MOTOR SPEED TRACK ROUTE GUIDE NORTH SOUTH EAST WEST CLOCK WATCH TIMER ALARM NIGHT TODAY MONTH YEARS YOUNG ELDER CHILD HUMAN WOMAN PARTY MUSIC DANCE PIANO GUITAR DRUMS FLUTE VOICE STAGE MOVIE ACTOR SCENE STORY NOVEL POEMS WORDS WRITE LEARN STUDY CLASS GRADE TESTS SCORE PRIZE MEDAL CROWN QUEEN ROYAL GUARD SWORD ARMOR MAGIC SPELL GHOST WITCH ANGEL DEMON DREAM SLEEP AWAKE SMILE LAUGH HAPPY PROUD PEACE TRUST TRUTH FAITH GRACE
+                 PLANET GALAXY ROCKET METEOR SATURN URANUS SYSTEM ORBIT COSMOS ENERGY MATTER PROTON NEUTRON CARBON OXYGEN HELIUM SILVER COPPER BRONZE NICKEL COBALT QUARTZ MARBLE GRANITE GRAVEL PEBBLE CANYON VALLEY DESERT FOREST JUNGLE ISLAND SHORE HARBOR ANCHOR VOYAGE SAILOR PIRATE CASTLE PALACE TEMPLE CHURCH MUSEUM MARKET STREET AVENUE SQUARE GARDEN MEADOW FLOWER BRANCH LEAVES ROOTS TRUNK TIMBER BAMBOO CACTUS ORCHID VIOLET LILY TULIP DAISY POPPY CLOVER FERN MOSS ALGAE FUNGUS RABBIT TURTLE MONKEY DONKEY CAMEL ZEBRA TIGER COUGAR BADGER WEASEL FERRET OTTER BEAVER GOPHER MARMOT GERBIL GUINEA PIGEON PARROT CANARY FALCON EAGLE CONDOR STORK HERON CRANE OSTRICH LIZARD IGUANA GECKO PYTHON COBRA VIPER MAMBA TOAD NEWT SALMON TROUT PERCH HADDOCK SOLE MULLET SNAPPER MARLIN SHRIMP PRAWN OYSTER MUSSEL URCHIN CORAL SPONGE
+                 DIAMOND EMERALD SAPPHIRE CRYSTAL MINERAL VOLCANO GLACIER ICEBERG TSUNAMI TORNADO CYCLONE MONSOON DROUGHT CLIMATE WEATHER SUNRISE SUNSET ECLIPSE HORIZON EQUATOR COMPASS CAPTAIN SOLDIER WARRIOR KNIGHT ARCHER HUNTER FARMER BAKER BUTCHER TAILOR COBBLER PLUMBER PAINTER ARTIST AUTHOR POET SINGER DANCER ACTOR PRODUCER CHEMIST DOCTOR SURGEON DENTIST NURSE LAWYER JUDGE POLICE OFFICER SHERIFF MARSHAL SENATOR EMPEROR MONARCH KINGDOM EMPIRE COUNTRY NATION CAPITAL VILLAGE SUBURB BORDER CUSTOMS TICKET LUGGAGE BAGGAGE WALLET POCKET JACKET SWEATER UNIFORM COSTUME HELMET GLASSES EARRING PENDANT PERFUME SHAMPOO TOWEL BLANKET PILLOW CURTAIN CARPET CUSHION CABINET DRESSER COUNTER KITCHEN BEDROOM HALLWAY BALCONY TERRACE CHIMNEY CEILING WINDOW DOORWAY STAIRWAY SIDEWALK HIGHWAY FREEWAY TUNNEL VIADUCT AIRPORT STATION HARBOR FACTORY STUDIO GALLERY THEATER CINEMA STADIUM ARENA LIBRARY ACADEMY COLLEGE GROCERY FLORIST JEWELER`
         };
+
+        // Kelimeleri harf sayısına göre otomatik grupla ve Set (hızlı arama) + Array (rastgele seçim) oluştur
+        const DICTIONARY = {
+            tr: { 4: [], 5: [], 6: [], 7: [], validSet: { 4: new Set(), 5: new Set(), 6: new Set(), 7: new Set() }, bonus: [] },
+            en: { 4: [], 5: [], 6: [], 7: [], validSet: { 4: new Set(), 5: new Set(), 6: new Set(), 7: new Set() }, bonus: [] }
+        };
+
+        function initDictionary() {
+            ['tr', 'en'].forEach(lang => {
+                const words = LOCAL_WORDS_STR[lang].trim().split(/\s+/);
+                words.forEach(raw => {
+                    const w = raw.trim().toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US');
+                    if (w.length >= 4 && w.length <= 7 && !DICTIONARY[lang].validSet[w.length].has(w)) {
+                        DICTIONARY[lang].validSet[w.length].add(w);
+                        DICTIONARY[lang][w.length].push(w);
+                    }
+                });
+            });
+
+            DICTIONARY.tr.bonus = [
+                { clue: "Sabah kahvaltılarının vazgeçilmezi, susamlı ve yuvarlak hamur işi", word: "SİMİT" },
+                { clue: "Gökyüzünde yağmur sonrası beliren yedi renkli doğa olayı", word: "GÖKKUŞAĞI" },
+                { clue: "Kitapların ödünç alındığı ve sessizce okunduğu kültür mekanı", word: "KÜTÜPHANE" },
+                { clue: "Denizlerde yön bulmaya yarayan, mıknatıslı iğnesi olan alet", word: "PUSULA" },
+                { clue: "Türkiye'nin en yüksek dağı ve efsanelere konu olan zirvesi", word: "AĞRI DAĞI" },
+                { clue: "Kış uykusuna yatan, balı çok seven iri orman hayvanı", word: "BOZAYI" }
+            ];
+
+            DICTIONARY.en.bonus = [
+                { clue: "A tall machine with blades that turns wind into electricity", word: "WINDMILL" },
+                { clue: "The natural satellite that orbits around planet Earth", word: "MOONLIGHT" },
+                { clue: "A large building where books are kept for people to read", word: "LIBRARY" },
+                { clue: "Frozen water crystals that fall from clouds in winter", word: "SNOWFLAKE" },
+                { clue: "A colorful arc in the sky caused by sunlight hitting rain", word: "RAINBOW" }
+            ];
+        }
+        initDictionary();
+
+        // Gerçek Sözlük Doğrulaması (Yerel Sözlük + Çevrimiçi TDK & İngilizce Sözlük API)
+        async function checkWordExists(word, lang) {
+            const len = word.length;
+            // 1. Önce yerel sözlüğe ve daha önce doğrulanmış kelimelere bak (Anında ve internetsiz çalışır)
+            if (DICTIONARY[lang].validSet[len].has(word)) {
+                return true;
+            }
+
+            // 2. Yerel listede yoksa ve internet açıksa gerçek TDK / Sözlük API'sine sor!
+            if (navigator.onLine) {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 2500);
+
+                    if (lang === 'tr') {
+                        const lowerTr = word.toLocaleLowerCase('tr-TR');
+                        const res = await fetch(`https://sozluk.gov.tr/gts?ara=${encodeURIComponent(lowerTr)}`, { signal: controller.signal });
+                        clearTimeout(timeoutId);
+                        const data = await res.json();
+                        if (Array.isArray(data) && data.length > 0 && !data.error) {
+                            DICTIONARY.tr.validSet[len].add(word); // Bir sonraki sefer için önbelleğe al
+                            return true;
+                        }
+                    } else {
+                        const lowerEn = word.toLowerCase();
+                        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(lowerEn)}`, { signal: controller.signal });
+                        clearTimeout(timeoutId);
+                        if (res.ok) {
+                            DICTIONARY.en.validSet[len].add(word);
+                            return true;
+                        }
+                    }
+                } catch (e) {
+                    // İnternet yavaşsa veya kesikse oyunu kilitleme
+                }
+            }
+            return false;
+        }
 
         // Klavye Düzenleri
         const KEYBOARDS = {
@@ -430,6 +495,7 @@
             timer: 40,
             timerInterval: null,
             isGameOver: false,
+            isChecking: false,
             // Yarışma modu özel değişkenleri
             compStage: 4, // 4, 5, 6, 7
             compWordsSolvedInStage: 0, // Her turda 2 kelime çözülünce bonus tura geçer
@@ -548,6 +614,7 @@
             state.targetWord = pool[Math.floor(Math.random() * pool.length)];
             state.currentRow = 0;
             state.isGameOver = false;
+            state.isChecking = false;
 
             // Lingo Kuralı: İlk harf en sol üst kutucukta verilir!
             state.knownCorrect = Array(state.wordLength).fill('');
@@ -627,11 +694,9 @@
         // 6. HARF GİRİŞİ VE LİNGO KONTROL MANTIĞI
         // ==========================================
         function handleKeyPress(key) {
-            if (state.isGameOver) return;
+            if (state.isGameOver || state.isChecking) return;
 
             if (key === 'DEL' || key === 'BACKSPACE') {
-                // İlk harf sabit kalabilir veya silinebilir; Lingo'da kullanıcı ilk harfi de yazabilir ama 1. kutu zaten verilmiştir.
-                // Kullanıcının rahat yazabilmesi için 1. harf otomatik dolu başlar, silerse en az 1 harf kalır.
                 if (state.currentGuess.length > 1) {
                     state.currentGuess.pop();
                     updateCurrentRowUI();
@@ -685,7 +750,8 @@
             }
         }
 
-        function submitGuess() {
+        async function submitGuess() {
+            if (state.isChecking || state.isGameOver) return;
             const t = UI_TEXT[state.lang];
 
             // 1. Kural: Oyuncu 5 harfli seçtiyse 4 harfli kelime yazamaz!
@@ -696,10 +762,15 @@
             }
 
             const guessWord = state.currentGuess.join('');
-            const validPool = DICTIONARY[state.lang][state.wordLength];
 
-            // 2. Kural: Oyuncu rastgele harfleri deneyemez, gerçek bir kelime olmalı!
-            if (!validPool.includes(guessWord)) {
+            // 2. Kural: Oyuncu rastgele harfleri deneyemez, gerçek bir kelime olmalı! (Yerel + TDK/Sözlük API)
+            state.isChecking = true;
+            const isValid = await checkWordExists(guessWord, state.lang);
+            state.isChecking = false;
+
+            if (state.isGameOver) return;
+
+            if (!isValid) {
                 shakeRow(state.currentRow);
                 showToast(t.notInDict);
                 return;
@@ -1076,7 +1147,7 @@
             // Tek dosya üzerinden Service Worker ile çevrimdışı (offline) önbellekleme
             if ('serviceWorker' in navigator) {
                 const swCode = `
-                    const CACHE_NAME = 'bingo-offline-v2';
+                    const CACHE_NAME = 'bingo-offline-v3';
                     self.addEventListener('install', e => {
                         self.skipWaiting();
                         e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
