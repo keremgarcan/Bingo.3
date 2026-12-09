@@ -5,9 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Bingo - Kelime Tahmin Oyunu</title>
     <!-- PWA & Mobil Uygulama Hissi İçin Meta Etiketleri -->
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Bingo">
     <meta name="theme-color" content="#0f172a">
+    <link id="pwa-manifest" rel="manifest" href="">
+    <link id="pwa-icon" rel="apple-touch-icon" href="">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
@@ -995,7 +999,72 @@
         // ==========================================
         // 9. BAŞLANGIÇ AYARLARINI YÜKLE VE ÇEVRİMDIŞI PWA KAYDI
         // ==========================================
+        function setupPWA() {
+            // 1. Özel BİNGO Uygulama İkonu Üret (Canvas ile 512x512 PNG)
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            // Arka plan (Lacivert yuvarlatılmış kare)
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, 512, 512, 110);
+            ctx.fill();
+
+            // Lingo kutucukları
+            const letters = [
+                { char: 'B', color: '#16a34a', x: 76, y: 86 },
+                { char: 'İ', color: '#ea580c', x: 266, y: 86 },
+                { char: 'N', color: '#2563eb', x: 76, y: 276 },
+                { char: 'G', color: '#16a34a', x: 266, y: 276 }
+            ];
+
+            ctx.font = '900 105px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            letters.forEach(item => {
+                ctx.fillStyle = item.color;
+                ctx.beginPath();
+                ctx.roundRect(item.x, item.y, 170, 170, 32);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(item.char, item.x + 85, item.y + 92);
+            });
+
+            const iconDataUrl = canvas.toDataURL('image/png');
+            document.getElementById('pwa-icon').href = iconDataUrl;
+
+            // 2. Chrome'un "Yükle" butonunu aktif eden Dinamik Manifest
+            const manifestObj = {
+                name: "Bingo - Kelime Tahmin Oyunu",
+                short_name: "Bingo",
+                description: "Lingo tarzı Türkçe ve İngilizce kelime tahmin oyunu",
+                start_url: window.location.href,
+                scope: window.location.origin + window.location.pathname,
+                display: "standalone",
+                orientation: "portrait",
+                background_color: "#0f172a",
+                theme_color: "#0f172a",
+                icons: [
+                    {
+                        src: iconDataUrl,
+                        sizes: "512x512",
+                        type: "image/png",
+                        purpose: "any maskable"
+                    }
+                ]
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+        }
+
         window.onload = () => {
+            setupPWA();
+
             const savedTheme = localStorage.getItem('bingo_theme') || 'theme-navy';
             const savedLang = localStorage.getItem('bingo_lang') || 'tr';
             const savedDiff = localStorage.getItem('bingo_diff') || 'normal';
@@ -1007,12 +1076,23 @@
             // Tek dosya üzerinden Service Worker ile çevrimdışı (offline) önbellekleme
             if ('serviceWorker' in navigator) {
                 const swCode = `
-                    const CACHE_NAME = 'bingo-offline-v1';
+                    const CACHE_NAME = 'bingo-offline-v2';
                     self.addEventListener('install', e => {
+                        self.skipWaiting();
                         e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
                     });
+                    self.addEventListener('activate', e => {
+                        e.waitUntil(self.clients.claim());
+                    });
                     self.addEventListener('fetch', e => {
-                        e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
+                        e.respondWith(
+                            caches.match(e.request).then(res => res || fetch(e.request).then(fetchRes => {
+                                return caches.open(CACHE_NAME).then(cache => {
+                                    cache.put(e.request, fetchRes.clone());
+                                    return fetchRes;
+                                });
+                            }))
+                        );
                     });
                 `;
                 const blob = new Blob([swCode], { type: 'application/javascript' });
