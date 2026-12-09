@@ -287,10 +287,11 @@
             <!-- Süre / Zorluk Ayarı -->
             <div class="space-y-2">
                 <label id="ui-diff-label" class="text-xs font-bold uppercase text-muted">Süre Zorluğu</label>
-                <div class="grid grid-cols-3 gap-2">
-                    <button id="btn-diff-easy" onclick="setDifficulty('easy')" class="py-2 rounded-xl font-bold text-xs card-bg border">Kolay (60s)</button>
-                    <button id="btn-diff-normal" onclick="setDifficulty('normal')" class="py-2 rounded-xl font-bold text-xs bg-blue-600 text-white">Normal (40s)</button>
-                    <button id="btn-diff-hard" onclick="setDifficulty('hard')" class="py-2 rounded-xl font-bold text-xs card-bg border">Zor (25s)</button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btn-diff-unlimited" onclick="setDifficulty('unlimited')" class="py-2.5 rounded-xl font-bold text-xs card-bg border">∞ Süresiz</button>
+                    <button id="btn-diff-easy" onclick="setDifficulty('easy')" class="py-2.5 rounded-xl font-bold text-xs card-bg border">Kolay (60s)</button>
+                    <button id="btn-diff-normal" onclick="setDifficulty('normal')" class="py-2.5 rounded-xl font-bold text-xs bg-blue-600 text-white">Normal (40s)</button>
+                    <button id="btn-diff-hard" onclick="setDifficulty('hard')" class="py-2.5 rounded-xl font-bold text-xs card-bg border">Zor (25s)</button>
                 </div>
             </div>
 
@@ -527,10 +528,49 @@
         function setDifficulty(diff) {
             state.difficulty = diff;
             localStorage.setItem('bingo_diff', diff);
-            ['easy', 'normal', 'hard'].forEach(d => {
+            ['unlimited', 'easy', 'normal', 'hard'].forEach(d => {
                 const btn = document.getElementById(`btn-diff-${d}`);
-                btn.className = d === diff ? 'py-2 rounded-xl font-bold text-xs bg-blue-600 text-white' : 'py-2 rounded-xl font-bold text-xs card-bg border';
+                if (btn) {
+                    btn.className = d === diff ? 'py-2.5 rounded-xl font-bold text-xs bg-blue-600 text-white' : 'py-2.5 rounded-xl font-bold text-xs card-bg border';
+                }
             });
+            updateDifficultyTexts();
+        }
+
+        function updateDifficultyTexts() {
+            const isTr = state.lang === 'tr';
+            const btnUnl = document.getElementById('btn-diff-unlimited');
+            const btnEasy = document.getElementById('btn-diff-easy');
+            const btnNorm = document.getElementById('btn-diff-normal');
+            const btnHard = document.getElementById('btn-diff-hard');
+            if (btnUnl) btnUnl.innerText = isTr ? '∞ Süresiz' : '∞ Unlimited';
+            if (btnEasy) btnEasy.innerText = isTr ? 'Kolay (60s)' : 'Easy (60s)';
+            if (btnNorm) btnNorm.innerText = isTr ? 'Normal (40s)' : 'Normal (40s)';
+            if (btnHard) btnHard.innerText = isTr ? 'Zor (25s)' : 'Hard (25s)';
+        }
+
+        function getTimeLimit() {
+            if (state.difficulty === 'unlimited') return Infinity;
+            if (state.difficulty === 'easy') return 60;
+            if (state.difficulty === 'hard') return 25;
+            return 40;
+        }
+
+        function updateUITexts() {
+            const t = UI_TEXT[state.lang];
+            document.getElementById('ui-welcome').innerText = t.welcome;
+            document.getElementById('ui-subtitle').innerText = t.subtitle;
+            document.getElementById('ui-classic-title').innerText = t.classicTitle;
+            document.getElementById('ui-classic-desc').innerText = t.classicDesc;
+            document.getElementById('ui-comp-title').innerText = t.compTitle;
+            document.getElementById('ui-comp-desc').innerText = t.compDesc;
+            document.getElementById('ui-btn-comp').innerText = t.btnComp;
+            document.getElementById('ui-score-label').innerText = t.scoreLabel;
+            document.getElementById('ui-settings-title').innerText = t.settingsTitle;
+            document.getElementById('ui-theme-label').innerText = t.themeLabel;
+            document.getElementById('ui-lang-label').innerText = t.langLabel;
+            document.getElementById('ui-diff-label').innerText = t.diffLabel;
+            updateDifficultyTexts();
         }
 
         function getTimeLimit() {
@@ -855,10 +895,17 @@
         // 7. SÜRE VE SONUÇ YÖNETİMİ
         // ==========================================
         function startTimer() {
-            state.timer = getTimeLimit();
             const timerEl = document.getElementById('game-timer');
-            timerEl.innerText = state.timer;
             timerEl.classList.remove('border-red-500', 'text-red-500');
+
+            if (state.difficulty === 'unlimited') {
+                state.timer = 0;
+                timerEl.innerText = '∞';
+                return;
+            }
+
+            state.timer = getTimeLimit();
+            timerEl.innerText = state.timer;
 
             state.timerInterval = setInterval(() => {
                 state.timer--;
@@ -879,7 +926,8 @@
             clearInterval(state.timerInterval);
             state.isGameOver = true;
 
-            const pointsEarned = (6 - state.currentRow) * 20 + state.timer;
+            const timeBonus = state.difficulty === 'unlimited' ? 15 : state.timer;
+            const pointsEarned = (6 - state.currentRow) * 20 + timeBonus;
             state.score += pointsEarned;
             document.getElementById('game-score').innerText = state.score;
 
@@ -971,17 +1019,19 @@
 
             renderBonusTiles();
 
-            // Süre uzun tutulur (Lingo yayınındaki gibi yazma payı için)
-            let bonusTime = state.difficulty === 'easy' ? 60 : (state.difficulty === 'hard' ? 35 : 45);
+            const isUnlimited = state.difficulty === 'unlimited';
+            let bonusTime = isUnlimited ? 999 : (state.difficulty === 'easy' ? 60 : (state.difficulty === 'hard' ? 35 : 45));
             const timerEl = document.getElementById('bonus-timer');
-            timerEl.innerText = bonusTime;
+            timerEl.innerText = isUnlimited ? '∞' : bonusTime;
 
             // Harfleri sırayla hızlıca açan zamanlayıcı
             let revealCounter = 0;
             state.bonusInterval = setInterval(() => {
-                bonusTime--;
                 revealCounter++;
-                timerEl.innerText = bonusTime;
+                if (!isUnlimited) {
+                    bonusTime--;
+                    timerEl.innerText = bonusTime;
+                }
 
                 // Her 3 saniyede bir rastgele kapalı bir harf açılır
                 if (revealCounter % 3 === 0) {
@@ -995,7 +1045,7 @@
                     }
                 }
 
-                if (bonusTime <= 0) {
+                if (!isUnlimited && bonusTime <= 0) {
                     clearInterval(state.bonusInterval);
                     finishBonusRound(false);
                 }
